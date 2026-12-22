@@ -1,0 +1,14 @@
+10:25 INFO Acordados el español, Bun y la forma de Astro-beat para AstroBoard.
+10:26 INFO HyperFrames 0.10.60 genera un vídeo completo con Bun 1.4.5 y sin Node en el PATH.
+10:31 INFO Pasaron los tipos y 17 pruebas de Bun. "astroboard comprobar" sin errores en los bloques B5 a B8 del piloto.
+10:31 INFO Generado el bloque B7 con una toma simulada y cinco frases cambiadas. Vídeo y sonido de 26,7 s.
+10:31 WARN Sin validar en Windows ni con una toma real.
+10:43 INFO En Windows 11 con Bun 1.4.5 pasaron la instalación, los tipos, 17 pruebas y "bun link".
+10:43 INFO "astroboard comprobar" sin errores en el piloto completo, con 14 avisos de ritmo y sonido por no tener toma.
+10:44 INFO Generados B5 y B6 del piloto con silueta y subtítulos: 1920 × 1080 y 49,4 s. Fotogramas revisados y legibles.
+10:46 INFO Generados B5 y B6 en una copia con toma simulada, sin Node en el PATH y con espacios y "ñ" en la ruta. La toma se desvía 0,033 s como máximo en tres puntos de B5.
+10:47 ERROR Los JSON con BOM no se podían leer. También fallaba un guion con BOM que empezara por un bloque.
+10:47 INFO Corregida la lectura con BOM. Pasaron los tipos y 18 pruebas.
+10:48 INFO "astroboard comprobar" repetido en el piloto sin errores. El guion y los visuales no cambiaron.
+10:48 WARN Sin validar con una toma real ni con el SRT de Filmora. "astroboard ver" solo se probó hasta el arranque del servidor.
+10:51 INFO Creado el repositorio Git local en main con el primer commit. Falta el origen en GitHub.

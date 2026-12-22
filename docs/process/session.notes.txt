@@ -1,0 +1,22 @@
+Notas de sesión
+===============
+
+NEXT
+----
+- Generar los bloques B5 y B6 del piloto con una toma real y medir S0002R1.
+- Revisar "astroboard ver" en el navegador en Windows.
+- Añadir pruebas para SC0012 y SC0014.
+- Aplicar la imagen de marca al tema por defecto y crear docs/product/DESIGN.md.
+
+BLOCK
+-----
+- La imagen de marca está pendiente de Alberto.
+- La toma real y su SRT de Filmora están pendientes de Alberto.
+
+LAST
+----
+- El piloto pasa "comprobar" y genera B5 y B6 en Windows, con silueta y con una toma simulada. Corregida la lectura de archivos con BOM.
+
+QUESTION
+--------
+- ¿Se actualizan R0001 y el Roadmap, que aún piden validar en Windows?

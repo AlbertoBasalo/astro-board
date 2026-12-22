@@ -1,0 +1,5 @@
+{
+  "bg": "#10141a", "surface": "#1b222c", "line": "#33404f",
+  "text": "#eef1f4", "muted": "#9aa7b5", "accent": "#ffb454", "ok": "#6fd6a0",
+  "font": "Inter", "mono": "JetBrains Mono"
+}

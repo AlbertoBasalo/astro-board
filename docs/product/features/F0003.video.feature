@@ -1,0 +1,22 @@
+# language: es
+# Alcance: [Brief](../product.brief.md#alcance)
+@F0003
+Característica: Generar el vídeo
+
+  @SC0011
+  Escenario: Aplicar la marca de un cliente
+    Dado un proyecto con "tema.json"
+    Cuando preparo el montaje
+    Entonces sus colores y tipografías sustituyen a los del tema por defecto
+
+  @SC0012
+  Escenario: Generar el MP4
+    Dada una pieza con su toma
+    Cuando ejecuto "astroboard generar"
+    Entonces obtengo un vídeo de 1920 × 1080 en "videos" con el sonido de la toma
+
+  @SC0013
+  Escenario: Generar solo unos bloques
+    Cuando ejecuto "astroboard generar --bloques B5,B6"
+    Entonces el vídeo contiene solo esos bloques
+    Y se guarda con el sufijo "-muestra"
