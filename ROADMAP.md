@@ -16,13 +16,19 @@
 
 ## Próximamente
 
-### 1. Demos de pantalla
+### 1. Más visuales para las explicaciones
+
+![Estado: por estudiar](https://img.shields.io/badge/estado-por_estudiar-lightgrey) ![Confianza: alta](https://img.shields.io/badge/confianza-alta-brightgreen)
+
+Añadir una idea destacada, un diagrama de piezas unidas y un código que cambia.
+
+### 2. Demos de pantalla
 
 ![Estado: por estudiar](https://img.shields.io/badge/estado-por_estudiar-lightgrey) ![Confianza: media](https://img.shields.io/badge/confianza-media-yellow)
 
-Combinar una grabación de pantalla con zooms, resaltados y esperas aceleradas.
+Añadir resaltados y rótulos a una demo ya grabada, según el [ADR 7](docs/programming/ADR.md).
 
-### 2. Cursos
+### 3. Cursos
 
 ![Estado: por estudiar](https://img.shields.io/badge/estado-por_estudiar-lightgrey) ![Confianza: media](https://img.shields.io/badge/confianza-media-yellow)
 

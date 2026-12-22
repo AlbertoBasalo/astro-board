@@ -79,3 +79,36 @@ Cambiar de plano dentro de un bloque también servirá para las demos de pantall
 - Dividir el bloque en dos. No necesita código, pero obliga a cambiar el guion.
 
 **Consecuencia** Cambia el formato de proyecto, así que sigue la ruta Contrato. Un título no puede quedarse junto al árbol. `rotulo` y `cierre` conservan `lines`.
+
+## ADR 7 · Añadir resaltados y rótulos a una demo de pantalla
+
+> Aprobada. No está implementada.
+
+**Contexto** El primer curso tendrá muchas demos. Cada vídeo es una explicación o una demo, sin mezclar.
+En una demo, Alberto habla mientras graba e improvisa. Solo dice unas pocas frases preparadas.
+
+**Decisión**
+
+- **Toma** — Filmora exporta un solo vídeo, con la pantalla y el recuadro de Alberto ya colocado abajo a la derecha. AstroBoard no lo mueve.
+- **Tipo** — La cabecera de `guion.md` indica `tipo: demo`. Sin ella, la pieza es una explicación, como ahora.
+- **Guion** — Cada bloque es un paso. Su voz contiene solo las frases clave.
+- **Efectos** — Dos plantillas nuevas: una resalta una zona y oscurece el resto, y otra muestra un rótulo corto. No tapan el recuadro.
+- **Duración** — Cada efecto desaparece solo a los cinco segundos. Se puede cambiar en cada uno.
+- **Zona** — Tras grabar, el agente mira el fotograma de la frase y propone la zona. Alberto la revisa en la vista previa.
+- **Subtítulos** — No van dentro del vídeo. El SRT de Filmora se entrega aparte.
+- **Fuera** — No hay zoom ni esperas aceleradas. Las esperas se cortan en Filmora.
+
+**Sincronización** Las demos no pueden usar la alineación del ADR 4. En una simulación con 300 palabras improvisadas antes de cada frase, situó mal 92 de 200 frases formadas por palabras comunes. Si cambiaba la primera palabra, fallaron las 100.
+En una demo, AstroBoard buscará cada frase como un grupo compacto de palabras y en el orden del guion. En la misma simulación situó bien todas las frases dichas, también con una palabra cambiada.
+Las frases que coincidan menos del 70 % mostrarán "REVISAR". En la simulación, todas las frases no dichas dieron ese aviso.
+
+**Motivo** Alberto necesita poco en las demos. Un vídeo ya compuesto evita sincronizar dos archivos.
+
+**Alternativas**
+
+- Exportar la cámara y la pantalla por separado. Permite mover el recuadro, pero duplica las exportaciones.
+- Escribir toda la demo en el guion. No cambia la sincronización, pero obliga a seguir un texto mientras se trabaja.
+
+**Consecuencia** Cambian el formato de proyecto y la sincronización, así que sigue la ruta Contrato. Si el recuadro queda mal colocado, hay que exportar de nuevo desde Filmora.
+
+**Por comprobar** La búsqueda con una demo y un SRT reales de Filmora, y el tamaño exacto del recuadro.
