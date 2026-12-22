@@ -1,7 +1,10 @@
 # language: es
 # Alcance: [Brief](../product.brief.md#alcance)
-@F0002 @S0002
+@F0002
 Característica: Sincronizar las animaciones con la voz
+  Como presentador
+  Quiero que cada animación entre cuando digo su frase
+  Para no ajustar los tiempos a mano
 
   @SC0005
   Escenario: Montar sin toma
@@ -22,6 +25,7 @@ Característica: Sincronizar las animaciones con la voz
     Cuando preparo el montaje
     Entonces las animaciones siguen entrando en su frase
     Y veo qué porcentaje de cada bloque coincide
+    Y un bloque que coincide menos del 60 % muestra "REVISAR"
 
   @SC0008
   Escenario: Escribir la frase sin tildes ni signos
@@ -37,6 +41,6 @@ Característica: Sincronizar las animaciones con la voz
 
   @SC0010
   Escenario: Usar el SRT de otro vídeo
-    Dado un SRT que no se parece al guion
+    Dado un SRT que coincide con menos del 30 % de todo el guion
     Cuando preparo el montaje
     Entonces veo que el SRT no corresponde

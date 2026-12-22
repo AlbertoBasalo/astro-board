@@ -30,7 +30,7 @@ test("SC0005 estima tiempos crecientes sin toma", () => {
   const all = estimate(blocks).flatMap((t) => t.times);
   expect(all).toEqual([...all].sort((a, b) => a - b));
 });
-test("S0002R1 sitúa cada palabra a menos de 0,3 s con una toma larga", () => {
+test("B5 sitúa cada palabra a menos de 0,3 s con una toma larga", () => {
   const words = Array.from({ length: 1400 }, (_, i) => `palabra${i % 37}x${i % 11}${i % 9 === 8 ? "." : ""}`);
   let clock = 0;
   const real: number[] = [], cues: [number, number, string][] = [];

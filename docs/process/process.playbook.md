@@ -1,49 +1,45 @@
 # AstroBoard — Playbook
 
-> Cada cambio debe dejar constancia del motivo, el resultado y la forma de comprobarlo.
+> Cambia y publica AstroBoard de forma que cada cambio tenga un motivo y una prueba.
 
-## Inicio de sesión
+Un cambio está hecho cuando cumple la [lista de Hecho](../../AGENTS.md#hecho).
 
-Sigue la [secuencia de inicio](../../AGENTS.md#inicio).
-Si el usuario no indica la tarea, retoma el trabajo pendiente, después una Request abierta y por último la prioridad del [Roadmap](../../ROADMAP.md).
+## Cambios
 
-## Documentación
+Hazte una pregunta: ¿cambia el comportamiento que ve Alberto?
 
-Antes de crear un documento, consulta el [catálogo](https://aiddlabs.github.io/AIDDbook/AIDD-Catalog.html) y las [plantillas de AIDDbook](https://github.com/AIDDlabs/AIDDbook/tree/main/examples/templates).
-Crea solo los documentos necesarios y enlázalos desde el documento fundacional de su área.
-Expresa una idea por frase. Usa el mismo término para el mismo concepto.
-Divide los documentos de más de 100 líneas, salvo los logs diarios y el historial de versiones.
+- **Directa:** No. Haz el cambio y compruébalo.
+- **Contrato:** Sí. Cambia primero los Escenarios de las [Features](../product/features/) y después el código. Si un Escenario contradice la petición, díselo a Alberto.
 
-## Rutas de cambio
+El [formato de proyecto](../programming/programming.blueprint.md#formato-de-proyecto) también es un contrato. Un cambio puede romper cursos ya entregados.
+En un cambio grande, acuerda un plan corto antes del código. Borra el plan al terminar.
+Guarda una decisión duradera en el [Blueprint](../programming/programming.blueprint.md) o en un [ADR](../programming/ADR.md).
+El commit da el motivo y la evidencia. No los copies en otro documento.
 
-[AGENTS.md](../../AGENTS.md#inicio) indica qué ruta elegir. Aplica el [modelo de cambios](https://github.com/AIDDlabs/AIDDbook/blob/main/docs/aiddbot/change-model.md) de AIDDbook.
+## Escenarios y pruebas
 
-- **Spec-less** — Para ajustes de una plantilla, textos y mantenimiento. Registra el resultado en el log diario.
-- **Spec-first** — Para funciones nuevas, como una plantilla. Escribe una Spec temporal y archívala en `docs/programming/specs/archive/` tras verificarla.
-- **Spec-anchored** — Para el [formato de proyecto](../programming/specs/S0001.proyecto.spec.md) y la [sincronización](../programming/specs/S0002.sincronizacion.spec.md). Abre una Request y actualiza la Spec antes del código.
-
-### Trazabilidad y cierre
-
-- Conserva las [Features](../product/features/) y las pruebas aplicables en todas las rutas.
-- No reutilices los ID. Consulta también los archivos antes de asignar uno.
-- Los escenarios definen el comportamiento. Reserva EARS para las restricciones `R` de una Spec y `B` del [Blueprint](../programming/programming.blueprint.md#requisitos).
-- Empieza el nombre de cada prueba con el ID que verifica, como `SC0006`, `S0002R1` o `B1`.
-- Mantén `active` mientras falten comprobaciones. Usa `done` tras verificar el resultado.
+- Los Escenarios definen el comportamiento. Usa EARS solo para las restricciones `B` del Blueprint.
+- No reutilices los ID. Consulta también los documentos históricos antes de asignar uno.
+- Empieza el nombre de cada prueba con el ID que verifica, como `SC0006` o `B1`.
 
 ## Git
 
-Trabaja en `main` con Conventional Commits. Usa una rama para los cambios Spec-anchored.
-Pide autorización a Alberto antes de subir una versión.
+Parte de `main` y usa Conventional Commits. Usa una rama `feat/<nombre>` si cambia el formato de proyecto o la sincronización.
+Pide permiso a Alberto antes de subir a GitHub.
 
-## Verificación y publicación
+## Publicación
 
-1. Ejecuta `bun run verify`.
-2. Si cambia el montaje, ejecuta `astroboard comprobar` en un proyecto y mira varios fotogramas. Un resultado sin errores no garantiza que se lea bien.
-3. Comprueba los enlaces locales y los ID si cambian los documentos.
-4. Para publicar, cambia la versión en `package.json`, resume las novedades en el [historial](../../CHANGELOG.md) y crea el tag, por ejemplo `v0.1.0`.
+1. Cambia la versión en `package.json`.
+2. Pasa los cambios de "Sin publicar" a la nueva versión en el [historial](../../CHANGELOG.md).
+3. Crea el tag, por ejemplo `v0.1.0`.
+4. Comprueba que `astroboard --version` responde con la nueva versión desde otra carpeta.
 
-## Registros de sesión
+## Trabajo abierto
 
-Mantén las [notas de sesión](session.notes.txt) en el orden NEXT, BLOCK, LAST y QUESTION, sin acumular historial.
-Registra las acciones y comprobaciones en el [log diario](logs/) con la hora local y el nivel INFO, WARN o ERROR.
-Crea `ISSUELOG.md` en la raíz cuando aparezca la primera incidencia. Retira cada una tras verificar su corrección.
+Las [notas de sesión](session.notes.txt) contienen solo lo que está abierto. Una sesión puede parar en cualquier momento, así que escribe cada punto en cuanto lo conozcas.
+Quita un punto cuando esté hecho. Git conserva la historia.
+
+## Documentos
+
+Crea solo los documentos necesarios, a partir de las [plantillas ligeras de AIDDbook](https://github.com/AIDDlabs/AIDDbook/tree/light-templates/examples/templates).
+Las [Requests](requests/), los [logs](logs/) y las [Specs](../programming/specs/) son historia. No los cambies ni añadas otros. Su contenido vigente está en las Features, el Blueprint, el ADR y las notas de sesión.

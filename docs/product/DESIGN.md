@@ -1,9 +1,24 @@
+---
+version: alpha
+name: "AstroBoard"
+description: "Aspecto de los vídeos con la identidad 2027 de Alberto Basalo."
+aiddbot:
+  id: design-system
+  type: design-system
+  title: "AstroBoard — Sistema de diseño"
+  status: active
+colors:
+  surface: "#0F172A"
+  on-surface: "#E2E8F0"
+  accent: "#34D399"
+---
+
 # AstroBoard — Sistema de diseño
 
 > Los vídeos usan la identidad 2027 de Alberto Basalo, salvo que el proyecto defina otra marca.
 
 La [identidad 2027](https://github.com/AlbertoBasalo/albertobasalo/blob/master/DESIGN.md) es la fuente única. Copia aquí sus cambios. No los crees en este repositorio.
-Los valores están en el [tema por defecto](../../theme/default.json). El [formato de proyecto](../programming/specs/S0001.proyecto.spec.md#temajson) explica cómo cambiarlos.
+Los valores están en el [tema por defecto](../../theme/default.json). El [formato de proyecto](../programming/programming.blueprint.md#formato-de-proyecto) explica cómo cambiarlos.
 
 ## Colores
 

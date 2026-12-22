@@ -2,6 +2,9 @@
 # Alcance: [Brief](../product.brief.md#alcance)
 @F0003
 Característica: Generar el vídeo
+  Como autor de vídeos formativos
+  Quiero generar el vídeo con la marca adecuada
+  Para publicarlo sin abrir el editor
 
   @SC0011
   Escenario: Aplicar la marca de un cliente
@@ -9,7 +12,7 @@ Característica: Generar el vídeo
     Cuando preparo el montaje
     Entonces sus colores y tipografías sustituyen a los del tema por defecto
 
-  @SC0015 @S0001
+  @SC0015
   Escenario: Usar la tipografía de un cliente en los títulos
     Dado un proyecto con "font" y sin "title" en "tema.json"
     Cuando preparo el montaje
@@ -35,7 +38,7 @@ Característica: Generar el vídeo
     Cuando digo la frase de entrada del cierre
     Entonces el logo y la dirección sustituyen al título
 
-  @SC0019 @S0001
+  @SC0019
   Escenario: Usar el logo de un cliente
     Dado un proyecto con "tema.json"
     Cuando preparo el montaje

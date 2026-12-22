@@ -111,7 +111,7 @@ test("B2 monta siempre la misma composición", () => {
   const dir = createProject(home, "video", "igual");
   expect(build(openProject(dir), dir).files).toEqual(build(openProject(dir), dir).files);
 });
-test("S0001R2 lee archivos guardados en Windows con BOM y CRLF", () => {
+test("B4 lee archivos guardados en Windows con BOM y CRLF", () => {
   const dir = createProject(home, "video", "windows");
   const guion = readFileSync(join(dir, "guion.md"), "utf8");
   writeFileSync(join(dir, "tema.json"), '{"accent":"#123456"}');

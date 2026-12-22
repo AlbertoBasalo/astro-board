@@ -4,8 +4,13 @@
 
 ## Contexto
 
+### Usuario
+
 Alberto graba vídeos para YouTube, Udemy y clientes. Aparece en pantalla y usa su propia voz.
 Filmora le sirve para grabarse, cortar errores y exportar la transcripción.
+
+### Problema
+
 Añadir animaciones y textos en el editor es lento y se repite en cada vídeo.
 
 ## Intención del producto
@@ -25,7 +30,7 @@ El [Roadmap](../../ROADMAP.md) recoge las prioridades.
 
 - **Proyectos** — Crear un vídeo suelto o un curso con varias piezas, cada uno en su carpeta.
 - **Sincronización** — Situar cada animación en la frase que la activa, aunque cambien palabras al hablar.
-- **Plantillas** — Título, código, flujo y comparación.
+- **Plantillas** — Título, código, flujo, comparación, rótulo y cierre.
 - **Tema** — Aplicar una marca por defecto o la del cliente.
 - **Vídeo** — Previsualizar sin toma, comprobar el montaje y generar un MP4.
 
@@ -38,9 +43,14 @@ No busca servir a otros usuarios.
 ## Dominio
 
 Usa el [glosario](glossary.md) para nombrar las partes de un proyecto.
-El [sistema de diseño](DESIGN.md) define el aspecto de los vídeos.
+
+## Aspecto
+
+Sigue el [sistema de diseño](DESIGN.md) cuando cambies lo que se ve en un vídeo.
 
 ## Comportamiento
+
+Los Escenarios de las Features son el contrato de comportamiento.
 
 - [Proyecto](features/F0001.proyecto.feature) para crear vídeos, cursos y piezas.
 - [Sincronización](features/F0002.sincronizacion.feature) para unir animaciones y voz.

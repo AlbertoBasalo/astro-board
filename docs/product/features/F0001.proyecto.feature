@@ -1,7 +1,10 @@
 # language: es
 # Alcance: [Brief](../product.brief.md#alcance)
-@F0001 @S0001
+@F0001
 Característica: Crear proyectos de vídeo
+  Como autor de vídeos formativos
+  Quiero guardar cada vídeo o curso en su propia carpeta
+  Para separar el contenido del programa
 
   @SC0001
   Escenario: Crear un vídeo suelto

@@ -1,24 +1,24 @@
 Notas de sesión
 ===============
 
+Solo trabajo abierto. Quita un punto cuando esté hecho. Reglas: process.playbook.md, sección Trabajo abierto.
+
 NEXT
 ----
-- Generar los bloques B5 y B6 del piloto con una toma real y medir S0002R1.
+- Generar los bloques B5 y B6 del piloto con una toma real y medir B5 del Blueprint (0,3 segundos). Con ello se cierra R0001.
+- Revisar si los títulos, el rótulo y el cierre se leen sobre una toma real.
 - Revisar "astroboard ver" en el navegador en Windows.
 - Añadir pruebas para SC0012 y SC0014.
-- Decidir cómo mostrar dos visuales en un bloque. B3 y B5 del piloto lo piden.
-- Revisar si los títulos se leen sobre una toma real.
+- Ejecutar en Linux las pruebas de lectura de archivos con BOM (B4 del Blueprint).
 
 BLOCK
 -----
 - La toma real y su SRT de Filmora están pendientes de Alberto.
 
-LAST
-----
-- El piloto pasa "comprobar" y genera B5 y B6 en Windows, con silueta y con una toma simulada. Corregida la lectura de archivos con BOM.
-- El tema por defecto usa la identidad 2027 (R0002).
-- Las plantillas rotulo y cierre muestran el símbolo A_ (R0003). El piloto las usa en B2 y B9.
-
 QUESTION
 --------
-- Ninguna
+- ¿Cómo se muestran dos visuales en un bloque? B3 y B5 del piloto lo piden.
+
+PROBLEM
+-------
+- Ninguno

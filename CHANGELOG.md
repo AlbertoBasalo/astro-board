@@ -2,7 +2,23 @@
 
 > Novedades para quien produce vídeos con AstroBoard.
 
+## Sin publicar
+
+### Novedades
+
+- Los vídeos usan la marca 2027 de Alberto, con sus tipografías incluidas.
+- Presenta a quien habla con la plantilla `rotulo` y termina el vídeo con `cierre`.
+- Añade a `tema.json` la tipografía de los títulos (`title`), los caracteres de cada archivo (`range`) y el logo (`logo`).
+
+### Correcciones
+
+- AstroBoard lee los archivos guardados en Windows con la marca BOM.
+- `astroboard comprobar` muestra siempre el informe.
+- Los títulos y los subtítulos de dos líneas no dejan una palabra sola.
+
 ## 0.1.0-beta.1 · 2026-12-22
+
+### Novedades
 
 - Crea un vídeo suelto o un curso en su propia carpeta con `astroboard nuevo`.
 - Las animaciones entran con la voz, aunque cambies palabras al grabar.

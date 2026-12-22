@@ -1,21 +1,32 @@
 # AstroBoard — Instrucciones para agentes
 
-> Usa los documentos fundacionales para planificar, realizar y verificar cada cambio.
+> AstroBoard debe convertir un guion y una toma en un vídeo con animaciones, sin pasar por el editor. Elige cómo lograrlo dentro de estos límites.
 
-## Inicio
+## Contexto
 
-1. Lee las [notas de sesión](docs/process/session.notes.txt). Añade cada acción a NEXT en cuanto la conozcas.
-2. Ejecuta `git status --short`. Revisa el [alcance](docs/product/product.brief.md#alcance) y la [arquitectura](docs/programming/programming.blueprint.md#arquitectura).
-3. Sigue la [ruta de cambio](docs/process/process.playbook.md#rutas-de-cambio) que indique el usuario. Por defecto, usa Spec-first. Para cambios pequeños, usa Spec-less. Si cambia el formato de proyecto o la sincronización, usa Spec-anchored.
+- [Notas de sesión](docs/process/session.notes.txt): trabajo abierto. Léelas primero.
+- [Brief](docs/product/product.brief.md): usuario, alcance y lo que queda fuera.
+- [Blueprint](docs/programming/programming.blueprint.md): arquitectura, formato de proyecto y restricciones.
+- [Playbook](docs/process/process.playbook.md): rutas de cambio, Git y publicación.
+- [Features](docs/product/features/): el contrato de comportamiento.
+- [Glosario](docs/product/glossary.md): los términos que debes usar.
 
-## Durante el cambio
+## Límites
 
-- Redacta los documentos en español técnico simple. Escribe en inglés los identificadores del código. Usa los términos del [glosario](docs/product/glossary.md).
-- Usa Bun para todo. No añadas Node, npm ni otro ejecutor.
+- Pide permiso a Alberto antes de subir cambios a GitHub o publicar una versión.
+- Pide permiso antes de salir del alcance del Brief.
+- No cambies el guion de un proyecto sin permiso.
 - No guardes contenido de cursos ni de clientes en este repositorio.
-- Define el comportamiento observable en escenarios `.feature`. Reserva EARS para restricciones de calidad.
+- Usa Bun para todo. No añadas Node, npm ni otro ejecutor.
+- No cambies los documentos históricos: `docs/process/requests/`, `docs/process/logs/` y `docs/programming/specs/`.
+- Redacta los documentos en español técnico simplificado (ASD-STE100). Escribe en inglés los identificadores del código.
 
-## Cierre
+## Hecho
 
-Sigue la [verificación del Playbook](docs/process/process.playbook.md#verificación-y-publicación). Actualiza los [registros de sesión](docs/process/process.playbook.md#registros-de-sesión).
-Comunica qué comprobaste y qué queda pendiente.
+- `bun run verify` pasa.
+- Si cambia el montaje, `astroboard comprobar` pasa en un proyecto y has mirado varios fotogramas. Un resultado sin errores no garantiza que se lea bien.
+- Si cambia el comportamiento, los Escenarios describen el nuevo. La evidencia nombra el ID de cada Escenario comprobado.
+- Si cambian los documentos, los enlaces locales funcionan y los ID son únicos.
+- El [historial](CHANGELOG.md) describe cada cambio que nota quien usa AstroBoard.
+- Las notas de sesión contienen todo el trabajo, las preguntas y los problemas que siguen abiertos.
+- Tu informe dice qué cambió, la evidencia y cada decisión que Alberto debe confirmar.
