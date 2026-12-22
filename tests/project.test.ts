@@ -150,6 +150,35 @@ test("SC0027 las preguntas entran con su frase y se pierden al desplazar el chat
   expect(scene).toMatch(new RegExp(`#escena-b1-q0".*,${time(2)}\\);`));
   expect(scene).toMatch(new RegExp(`#escena-b1-track",\\{y:0\\},\\{y:-2600.*,${time(6)}\\);`));
 });
+test("SC0028 la idea resalta sus palabras clave", () => {
+  const { scene, time } = sceneOf("idea", "idea", { text: "Sin especificación, decide la IA", highlight: ["decide la IA"], source: "Lección 1", cue: "lo que" });
+  expect(scene).toContain("Sin especificación, <b>decide la IA</b>");
+  expect(scene).toMatch(new RegExp(`#escena-b1-text".*,${time(2)}\\);`));
+});
+const PIECES = [{ id: "web", text: "Web", cue: "Escribe", col: 1, row: 1 }, { id: "api", text: "API", cue: "vas a", col: 2, row: 1 }];
+test("SC0029 la flecha espera a sus dos piezas", () => {
+  const { scene, time } = sceneOf("diagrama", "diagrama", { items: PIECES, arrows: [{ from: "web", to: "api", text: "HTTP" }] });
+  expect(scene).toContain(`tl.fromTo("#escena-b1-a0,#escena-b1-t0",{opacity:0},{opacity:1,duration:.35},${(Number(time(4)) + 0.2).toFixed(3)})`);
+});
+test("SC0029 el texto de una flecha evita a las demás", () => {
+  const items = [...PIECES, { id: "bd", text: "BD", cue: "decir", col: 2, row: 2 }, { id: "correo", text: "Correo", cue: "decir", col: 3, row: 2 }];
+  const down = { from: "api", to: "bd", text: "SQL" };
+  expect(sceneOf("solo", "diagrama", { items, arrows: [down] }).scene).toContain("translate(20px,-50%)");
+  expect(sceneOf("dos", "diagrama", { items, arrows: [down, { from: "api", to: "correo" }] }).scene).toContain("translate(calc(-100% - 20px),-50%)");
+});
+test("SC0029 avisa si el diagrama no se puede dibujar", () => {
+  const bad = (name: string, data: object) => () => sceneOf(name, "diagrama", data);
+  expect(bad("falta", { items: PIECES, arrows: [{ from: "web", to: "bd" }] })).toThrow('la pieza "bd", que no existe');
+  expect(bad("sitio", { items: [PIECES[0], { ...PIECES[1], col: 1 }] })).toThrow('"api" repite');
+  expect(bad("fuera-d", { items: [{ ...PIECES[0], col: 4 }] })).toThrow('"col" va de 1 a 3');
+});
+test("SC0030 las líneas que siguen se recolocan y las nuevas entran resaltadas", () => {
+  const { scene } = sceneOf("cambio", "cambio", { file: "a.ts", before: "uno\ndos\ntres", after: "uno\nnuevo\notro\ntres", cue: "aquí" });
+  const rows = [...scene.matchAll(/<div class="(r[^"]*)" id="escena-b1-r\d">(?:<i>.<\/i>)?([^<]*)/g)].map((m) => [m[1], m[2]]);
+  expect(rows).toEqual([["r", "uno"], ["r old", "dos"], ["r new", "nuevo"], ["r new", "otro"], ["r", "tres"]]);
+  expect(scene).toContain('"#escena-b1-r4",{y:120},{y:180');
+  expect(() => sceneOf("largo", "cambio", { file: "a", before: "x\n".repeat(11), after: "x", cue: "aquí" })).toThrow("10 líneas");
+});
 test("SC0013 limita el vídeo a los bloques pedidos", () => {
   const dir = createProject(home, "video", "corto");
   expect(() => build(openProject(dir), dir, { only: ["B9"] })).toThrow("No existe el bloque B9");

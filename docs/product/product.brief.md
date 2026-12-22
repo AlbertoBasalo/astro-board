@@ -30,7 +30,7 @@ El [Roadmap](../../ROADMAP.md) recoge las prioridades.
 
 - **Proyectos** — Crear un vídeo suelto o un curso con varias piezas, cada uno en su carpeta.
 - **Sincronización** — Situar cada animación en la frase que la activa, aunque cambien palabras al hablar.
-- **Plantillas** — Título, código, flujo, comparación, rótulo, cierre, ciclo, lista, árbol, contador y chat.
+- **Plantillas** — Título, código, flujo, comparación, rótulo, cierre, ciclo, lista, árbol, contador, chat, idea, diagrama y código que cambia.
 - **Tema** — Aplicar una marca por defecto o la del cliente.
 - **Vídeo** — Previsualizar sin toma, comprobar el montaje y generar un MP4.
 

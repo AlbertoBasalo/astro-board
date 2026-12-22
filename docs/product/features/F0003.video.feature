@@ -99,6 +99,26 @@ Característica: Generar el vídeo
     Entonces la pregunta aparece debajo del mensaje
     Y al decir la frase de desplazamiento, el chat sube y las preguntas se pierden
 
+  @SC0028
+  Escenario: Destacar una idea
+    Dado un bloque con la plantilla "idea"
+    Cuando digo su frase de entrada
+    Entonces la idea aparece en grande, con sus palabras clave resaltadas
+
+  @SC0029
+  Escenario: Mostrar piezas unidas
+    Dado un bloque con la plantilla "diagrama"
+    Cuando digo la frase de cada pieza
+    Entonces la pieza aparece en su sitio
+    Y cada flecha aparece cuando ya se ven las dos piezas que une
+
+  @SC0030
+  Escenario: Mostrar un código que cambia
+    Dado un bloque con la plantilla "cambio" y el código de antes y de después
+    Cuando digo su frase de entrada
+    Entonces las líneas que sobran desaparecen y las que siguen se recolocan
+    Y las líneas nuevas entran resaltadas
+
   @SC0012
   Escenario: Generar el MP4
     Dada una pieza con su toma

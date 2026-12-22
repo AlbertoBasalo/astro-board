@@ -21,14 +21,21 @@ function titulo(id: string, d: { lines: Cue[] }, at: At): Scene {
   };
 }
 
-function codigo(id: string, d: { file: string; highlight?: string[]; checks?: string; groups: (Partial<Cue> & { text: string; heading?: boolean })[] }, at: At): Scene {
-  const words = [...(d.highlight ?? [])].sort((a, b) => b.length - a.length).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
-  const paint = (text: string) =>
+/** Escapa el texto y pone en negrita las palabras destacadas. */
+function painter(highlight: string[] = []) {
+  const words = [...highlight].sort((a, b) => b.length - a.length).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  return (text: string) =>
     words.length ? escapeHtml(text).replace(new RegExp(`(?<![\\p{L}])(${words.join("|")})(?![\\p{L}])`, "gu"), "<b>$1</b>") : escapeHtml(text);
+}
+
+const editor = (id: string) => `#${id}-box{position:absolute;left:96px;top:90px;width:1290px;height:790px;box-sizing:border-box;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+#${id} .tab{font:400 30px var(--mono);color:var(--muted);padding:26px 44px;border-bottom:1px solid var(--line)}`;
+
+function codigo(id: string, d: { file: string; highlight?: string[]; checks?: string; groups: (Partial<Cue> & { text: string; heading?: boolean })[] }, at: At): Scene {
+  const paint = painter(d.highlight);
   const checked = d.groups.map((g, i) => ({ g, i })).filter(({ g }) => d.checks && !g.heading);
   return {
-    css: `#${id}-box{position:absolute;left:96px;top:90px;width:1290px;height:790px;box-sizing:border-box;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
-#${id} .tab{font:400 30px var(--mono);color:var(--muted);padding:26px 44px;border-bottom:1px solid var(--line)}
+    css: `${editor(id)}
 #${id} .g{position:relative;font:400 38px/1.55 var(--mono);padding:0 90px 0 44px;margin-top:44px;white-space:pre}
 #${id} .g.h{font-weight:700;font-size:42px}
 #${id} .g b{color:var(--accent);font-weight:700}
@@ -221,8 +228,116 @@ function chat(id: string, d: { message: Cue; questions: Cue[]; scroll: string },
   };
 }
 
+function idea(id: string, d: Cue & { source?: string; highlight?: string[] }, at: At): Scene {
+  return {
+    css: `#${id}-box{position:absolute;left:96px;top:90px;width:1290px;height:790px;display:flex;align-items:center}
+#${id}-text{border-left:10px solid var(--accent);padding:12px 0 12px 56px}
+#${id} .t{font-size:84px;line-height:1.18;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
+#${id} .t b{color:var(--accent)}
+#${id} .o{font-size:36px;color:var(--muted);margin-top:36px}`,
+    html: `<div id="${id}-box"><div id="${id}-text"><div class="t">${painter(d.highlight)(d.text)}</div>${d.source ? `<div class="o">${escapeHtml(d.source)}</div>` : ""}</div></div>`,
+    js: show(`#${id}-text`, at(d.cue)),
+  };
+}
+
+type Piece = Cue & { id: string; col: number; row: number; note?: string; strong?: boolean };
+type Arrow = { from: string; to: string; text?: string; cue?: string };
+
+/** Piezas en una cuadrícula de hasta 3 columnas y 4 filas. Una flecha espera a que se vean sus dos piezas. */
+function diagrama(id: string, d: { items: Piece[]; arrows?: Arrow[] }, at: At): Scene {
+  const cols = Math.max(...d.items.map((p) => p.col)), rows = Math.max(...d.items.map((p) => p.row));
+  if (d.items.some((p) => !(p.col >= 1 && p.col <= 3 && p.row >= 1 && p.row <= 4))) throw new Error('diagrama: "col" va de 1 a 3 y "row" de 1 a 4');
+  const twin = d.items.find((p, i) => d.items.some((other, j) => j < i && (other.id === p.id || (other.col === p.col && other.row === p.row))));
+  if (twin) throw new Error(`diagrama: la pieza "${twin.id}" repite el nombre o el sitio de otra`);
+  const WIDTH = 290, HEIGHT = 124;
+  const center = (p: Piece) => ({ x: ((p.col - 0.5) * 1290) / cols, y: ((p.row - 0.5) * 790) / rows });
+  // Columna media de cada flecha que baja o sube: el texto va al lado contrario de las demás.
+  const middle = ({ from, to }: Arrow) => {
+    const ends = d.items.filter((p) => p.id === from || p.id === to);
+    return ends.length === 2 && ends[0].row !== ends[1].row ? (ends[0].col + ends[1].col) / 2 : null;
+  };
+  const arrows = (d.arrows ?? []).map((arrow, i, all) => {
+    const [from, to] = [arrow.from, arrow.to].map((name) => {
+      const found = d.items.find((p) => p.id === name);
+      if (!found) throw new Error(`diagrama: la flecha usa la pieza "${name}", que no existe`);
+      return found;
+    });
+    const a = center(from), b = center(to), dx = b.x - a.x, dy = b.y - a.y, length = Math.hypot(dx, dy);
+    if (!length) throw new Error(`diagrama: la flecha une la pieza "${from.id}" consigo misma`);
+    // Distancia del centro al borde de la tarjeta en la dirección de la flecha.
+    const edge = Math.min(WIDTH / 2 / Math.abs(dx / length), HEIGHT / 2 / Math.abs(dy / length)) + 10;
+    const start = { x: a.x + (dx / length) * edge, y: a.y + (dy / length) * edge }, end = { x: b.x - (dx / length) * edge, y: b.y - (dy / length) * edge };
+    const mine = middle(arrow), others = all.map(middle).filter((x) => x !== null && mine !== null && x !== mine) as number[];
+    const left = others.length > 0 && others.every((x) => x > mine!);
+    const flat = Math.abs(dx) >= Math.abs(dy), n = (value: number) => value.toFixed(1);
+    return {
+      time: Math.max(at(from.cue), at(to.cue), arrow.cue ? at(arrow.cue) : 0) + 0.2,
+      svg: `<g id="${id}-a${i}"><path d="M${n(start.x)} ${n(start.y)} L${n(end.x)} ${n(end.y)}"/><path d="M-16 -13 L0 0 L-16 13" transform="translate(${n(end.x)} ${n(end.y)}) rotate(${n((Math.atan2(dy, dx) * 180) / Math.PI)})"/></g>`,
+      label: arrow.text ? `<div class="l" id="${id}-t${i}" style="left:${n((start.x + end.x) / 2)}px;top:${n((start.y + end.y) / 2)}px"><span style="transform:${flat ? "translate(-50%,calc(-100% - 14px))" : left ? "translate(calc(-100% - 20px),-50%)" : "translate(20px,-50%)"}">${escapeHtml(arrow.text)}</span></div>` : "",
+    };
+  });
+  return {
+    css: `#${id}-box{position:absolute;left:96px;top:90px;width:1290px;height:790px}
+#${id}-box svg{position:absolute;inset:0;fill:none;stroke:var(--muted);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+#${id} .p{position:absolute;box-sizing:border-box;width:${WIDTH}px;height:${HEIGHT}px;margin:-${HEIGHT / 2}px 0 0 -${WIDTH / 2}px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:var(--surface);border:2px solid var(--line);border-radius:16px;text-align:center}
+#${id} .p.st{border:4px solid var(--accent)}
+#${id} .n{font-size:38px;line-height:1.15;font-weight:700}
+#${id} .o{font-size:28px;color:var(--muted)}
+#${id} .l{position:absolute;width:0;height:0}
+#${id} .l span{position:absolute;left:0;top:0;white-space:nowrap;font-size:28px;line-height:1.2;color:var(--muted)}`,
+    html: `<div id="${id}-box"><svg viewBox="0 0 1290 790" width="1290" height="790">${arrows.map(({ svg }) => svg).join("")}</svg>${arrows.map(({ label }) => label).join("")}${d.items.map((p, i) =>
+      `<div class="p${p.strong ? " st" : ""}" id="${id}-p${i}" style="left:${center(p).x.toFixed(1)}px;top:${center(p).y.toFixed(1)}px"><div class="n">${escapeHtml(p.text)}</div>${p.note ? `<div class="o">${escapeHtml(p.note)}</div>` : ""}</div>`).join("")}</div>`,
+    js: [
+      ...d.items.map((p, i) => show(`#${id}-p${i}`, at(p.cue))),
+      ...arrows.map(({ time, label }, i) => `tl.fromTo("#${id}-a${i}${label ? `,#${id}-t${i}` : ""}",{opacity:0},{opacity:1,duration:.35},${s(time)});`),
+    ].join("\n"),
+  };
+}
+
+/** Compara las líneas de los dos textos. "from" y "to" son su posición antes y después; null si no está. */
+function changes(before: string[], after: string[]) {
+  const best = Array.from({ length: before.length + 1 }, () => new Array<number>(after.length + 1).fill(0));
+  for (let i = before.length - 1; i >= 0; i--)
+    for (let j = after.length - 1; j >= 0; j--)
+      best[i][j] = before[i] === after[j] ? best[i + 1][j + 1] + 1 : Math.max(best[i + 1][j], best[i][j + 1]);
+  const lines: { text: string; from: number | null; to: number | null }[] = [];
+  for (let i = 0, j = 0; i < before.length || j < after.length; ) {
+    if (i < before.length && j < after.length && before[i] === after[j]) lines.push({ text: before[i], from: i++, to: j++ });
+    else if (j >= after.length || (i < before.length && best[i + 1][j] >= best[i][j + 1])) lines.push({ text: before[i], from: i++, to: null });
+    else lines.push({ text: after[j], from: null, to: j++ });
+  }
+  return lines;
+}
+
+function cambio(id: string, d: { file: string; before: string; after: string; cue: string; highlight?: string[] }, at: At): Scene {
+  const before = d.before.split("\n"), after = d.after.split("\n"), LINE = 60, start = at(d.cue), paint = painter(d.highlight);
+  if (Math.max(before.length, after.length) > 10) throw new Error("cambio: el código admite 10 líneas como máximo");
+  const lines = changes(before, after);
+  return {
+    css: `${editor(id)}
+#${id} .r{position:absolute;left:0;right:0;top:126px;height:${LINE}px;padding:0 44px 0 88px;font:400 38px/${LINE}px var(--mono);white-space:pre}
+#${id} .r b{color:var(--accent);font-weight:700}
+#${id} .r i{position:absolute;left:44px;font-style:normal;font-weight:700}
+#${id} .new{background:color-mix(in srgb,var(--accent) 16%,transparent)}
+#${id} .new i{color:var(--accent)}
+#${id} .old i{color:var(--warning)}`,
+    html: `<div id="${id}-box"><div class="tab">${escapeHtml(d.file)}</div>${lines.map(({ text, from, to }, i) =>
+      `<div class="r${from === null ? " new" : to === null ? " old" : ""}" id="${id}-r${i}">${from === null ? "<i>+</i>" : to === null ? "<i>-</i>" : ""}${paint(text)}</div>`).join("")}</div>`,
+    js: [
+      `tl.fromTo("#${id}-box",{opacity:0,y:30},{opacity:1,y:0,duration:.5,ease:"power3.out"},0.1);`,
+      ...(lines.some(({ to }) => to === null) ? [`tl.fromTo("#${id} .old i",{opacity:0},{opacity:1,duration:.2},${s(start)});`] : []),
+      ...lines.map(({ from, to }, i) => {
+        const row = `"#${id}-r${i}"`;
+        if (from === null) return `tl.fromTo(${row},{opacity:0,x:-24,y:${to! * LINE}},{opacity:1,x:0,duration:.45,ease:"power3.out"},${s(start + 1.3)});`;
+        if (to === null) return `tl.set(${row},{y:${from * LINE}},0);\ntl.to(${row},{opacity:0,duration:.35},${s(start + 0.6)});`;
+        return `tl.fromTo(${row},{y:${from * LINE}},{y:${to * LINE},duration:.5,ease:"power3.inOut",immediateRender:true},${s(start + 0.85)});`;
+      }),
+    ].join("\n"),
+  };
+}
+
 // Los datos llegan de visuales.json; render() convierte un dato que falta en un error claro.
-const TEMPLATES: Record<string, (id: string, data: any, at: At, logo?: string) => Scene> = { titulo, codigo, flujo, comparacion, rotulo, cierre, ciclo, lista, arbol, contador, chat };
+const TEMPLATES: Record<string, (id: string, data: any, at: At, logo?: string) => Scene> = { titulo, codigo, flujo, comparacion, rotulo, cierre, ciclo, lista, arbol, contador, chat, idea, diagrama, cambio };
 
 export function render(template: string, id: string, data: unknown, at: At, logo?: string): Scene {
   const make = Object.hasOwn(TEMPLATES, template) ? TEMPLATES[template] : null;

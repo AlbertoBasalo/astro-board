@@ -9,6 +9,7 @@
 - Los vídeos usan la marca 2027 de Alberto, con sus tipografías incluidas.
 - Muestra varios visuales en un bloque, uno cada vez, con una lista en `visuales.json`.
 - Muestra procesos que se repiten, listas y carpetas con las plantillas `ciclo`, `lista` y `arbol`.
+- Destaca una `idea`, une piezas en un `diagrama` y muestra un código que cambia con `cambio`.
 - Cuenta hasta pasar un límite con `contador` y muestra preguntas que se pierden en un `chat`.
 - Añade a `tema.json` el color de aviso (`warning`).
 - Presenta a quien habla con la plantilla `rotulo` y termina el vídeo con `cierre`.
