@@ -18,7 +18,7 @@
 
 ![Estado: en curso](https://img.shields.io/badge/estado-en_curso-blue) ![Confianza: alta](https://img.shields.io/badge/confianza-alta-brightgreen)
 
-- Capacidad: añadir ciclo, lista, chat, contador y árbol de carpetas.
+- Capacidad: añadir chat y contador.
 - Medida de éxito: todos los bloques del piloto muestran lo que pide su guion.
 
 ## Próximamente

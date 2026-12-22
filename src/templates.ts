@@ -114,8 +114,67 @@ ${show(`#${id}-end`, from)}`,
   };
 }
 
+/** Pasos en círculo. Cada arco pasa por debajo de las tarjetas y lleva una punta en su mitad. */
+function ciclo(id: string, d: { steps: Cue[]; again: string }, at: At): Scene {
+  const n = d.steps.length, times = d.steps.map((step) => at(step.cue)), again = at(d.again);
+  const angle = (i: number) => (i / n) * 2 * Math.PI - Math.PI / 2;
+  const point = (a: number) => [(400 + 250 * Math.cos(a)).toFixed(1), (320 + 250 * Math.sin(a)).toFixed(1)];
+  return {
+    css: `#${id}-box{position:absolute;left:1010px;top:200px;width:800px;height:640px}
+#${id}-box svg{position:absolute;inset:0;fill:none;stroke:var(--muted);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+#${id} .s{position:absolute;width:280px;height:108px;margin:-54px 0 0 -140px}
+#${id} .c{position:absolute;inset:0;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:var(--surface);border:1px solid var(--line);border-radius:16px;font-size:44px;font-weight:700}
+#${id} .on{position:absolute;inset:0;box-sizing:border-box;border:4px solid var(--accent);border-radius:16px}`,
+    html: `<div id="${id}-box"><svg viewBox="0 0 800 640" width="800" height="640">${d.steps.map((_, i) => {
+      const middle = angle(i + 0.5), [x, y] = point(middle);
+      return `<g id="${id}-arc${i}"><path d="M${point(angle(i)).join(" ")} A250 250 0 0 1 ${point(angle(i + 1)).join(" ")}"/><path d="M-9 -14 L9 0 L-9 14" transform="translate(${x} ${y}) rotate(${(middle * 180 / Math.PI + 90).toFixed(1)})"/></g>`;
+    }).join("")}</svg>${d.steps.map((step, i) => {
+      const [x, y] = point(angle(i));
+      return `<div class="s" id="${id}-s${i}" style="left:${x}px;top:${y}px"><div class="c">${escapeHtml(step.text)}</div><div class="on" id="${id}-on${i}"></div></div>`;
+    }).join("")}</div>`,
+    js: [
+      ...d.steps.flatMap((_, i) => [
+        show(`#${id}-s${i}`, times[i]),
+        `tl.fromTo("#${id}-arc${i}",{opacity:0},{opacity:1,duration:.35},${s(times[i + 1] ?? again)});`,
+        `tl.fromTo("#${id}-on${i}",{opacity:0},{opacity:1,duration:.25},${s(times[i])});`,
+        `tl.to("#${id}-on${i}",{opacity:0,duration:.3},${s(Math.max(times[i + 1] ?? again, times[i] + 0.3))});`,
+      ]),
+      `tl.to("#${id}-on0",{opacity:1,duration:.25},${s(Math.max(again, times[0] + 0.7))});`,
+    ].join("\n"),
+  };
+}
+
+function lista(id: string, d: { items: Cue[] }, at: At): Scene {
+  return {
+    css: `#${id}-box{position:absolute;left:1010px;top:160px;width:800px;height:740px;display:flex;flex-direction:column;justify-content:center;gap:44px}
+#${id} .i{position:relative;padding-left:52px;font-size:48px;line-height:1.25;font-weight:700;text-wrap:balance}
+#${id} .i::before{content:"";position:absolute;left:0;top:27px;width:28px;height:7px;border-radius:4px;background:var(--accent)}`,
+    html: `<div id="${id}-box">${d.items.map((item, i) => `<div class="i" id="${id}-i${i}">${escapeHtml(item.text)}</div>`).join("")}</div>`,
+    js: d.items.map((item, i) => show(`#${id}-i${i}`, at(item.cue))).join("\n"),
+  };
+}
+
+// Iconos de Lucide (licencia ISC).
+const FOLDER = '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>';
+const FILE = '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/>';
+
+/** Un nombre que termina en "/" es una carpeta. "depth" indica dentro de cuántas carpetas está. */
+function arbol(id: string, d: { items: (Cue & { depth?: number; strong?: boolean })[] }, at: At): Scene {
+  return {
+    css: `#${id}-box{position:absolute;left:1010px;top:160px;width:800px;height:740px;display:flex;flex-direction:column;justify-content:center}
+#${id}-card{box-sizing:border-box;padding:36px 44px;background:var(--surface);border:1px solid var(--line);border-radius:16px}
+#${id} .i{display:flex;align-items:center;gap:22px;height:84px;font:400 42px var(--mono)}
+#${id} .i svg{flex:none;width:46px;height:46px;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#${id} .i.st{color:var(--accent);font-weight:700}
+#${id} .i.st svg{stroke:var(--accent)}`,
+    html: `<div id="${id}-box"><div id="${id}-card">${d.items.map((item, i) =>
+      `<div class="i${item.strong ? " st" : ""}" id="${id}-i${i}" style="margin-left:${(item.depth ?? 0) * 68}px"><svg viewBox="0 0 24 24">${item.text.endsWith("/") ? FOLDER : FILE}</svg><span>${escapeHtml(item.text)}</span></div>`).join("")}</div></div>`,
+    js: [show(`#${id}-card`, Math.max(0, Math.min(...d.items.map((item) => at(item.cue))) - 0.2)), ...d.items.map((item, i) => show(`#${id}-i${i}`, at(item.cue), "{opacity:0,x:-24}"))].join("\n"),
+  };
+}
+
 // Los datos llegan de visuales.json; render() convierte un dato que falta en un error claro.
-const TEMPLATES: Record<string, (id: string, data: any, at: At, logo?: string) => Scene> = { titulo, codigo, flujo, comparacion, rotulo, cierre };
+const TEMPLATES: Record<string, (id: string, data: any, at: At, logo?: string) => Scene> = { titulo, codigo, flujo, comparacion, rotulo, cierre, ciclo, lista, arbol };
 
 export function render(template: string, id: string, data: unknown, at: At, logo?: string): Scene {
   const make = Object.hasOwn(TEMPLATES, template) ? TEMPLATES[template] : null;

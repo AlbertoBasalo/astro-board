@@ -64,11 +64,11 @@ El primero empieza con el bloque. Cada uno de los siguientes lleva su propia `cu
 ```json
 "B5": [
   { "template": "titulo", "data": { "lines": [{ "text": "Primero el qué.", "cue": "qué debe hacer el sistema" }] } },
-  { "template": "arbol", "cue": "sino en un archivo", "data": {} }
+  { "template": "arbol", "cue": "sino en un archivo", "data": { "items": [{ "text": "specs/", "cue": "sino en un archivo" }] } }
 ]
 ```
 
-AstroBoard avisa si falta una `cue` o si las frases no siguen el orden de la voz. También avisa si un elemento usa una frase que se dice cuando se ve otro visual. El ejemplo usa `arbol`, que todavía no existe.
+AstroBoard avisa si falta una `cue` o si las frases no siguen el orden de la voz. También avisa si un elemento usa una frase que se dice cuando se ve otro visual.
 
 **Motivo** No hay que adaptar las plantillas a menos espacio y el texto conserva su tamaño. Los proyectos actuales siguen funcionando sin cambios.
 Cambiar de plano dentro de un bloque también servirá para las demos de pantalla.

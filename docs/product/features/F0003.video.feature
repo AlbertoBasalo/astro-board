@@ -66,6 +66,25 @@ Característica: Generar el vídeo
     Entonces veo el bloque y la frase que debo corregir
     Y no se genera el montaje
 
+  @SC0023
+  Escenario: Mostrar un proceso que se repite
+    Dado un bloque con la plantilla "ciclo"
+    Cuando digo la frase de cada paso
+    Entonces el paso aparece resaltado y unido al anterior
+    Y al decir la frase de repetición, el último se une al primero
+
+  @SC0024
+  Escenario: Mostrar una lista
+    Dado un bloque con la plantilla "lista"
+    Cuando nombro un elemento
+    Entonces aparece debajo de los anteriores
+
+  @SC0025
+  Escenario: Mostrar carpetas y archivos
+    Dado un bloque con la plantilla "arbol"
+    Cuando digo la frase de una carpeta o de un archivo
+    Entonces aparece con su icono y dentro de su carpeta
+
   @SC0012
   Escenario: Generar el MP4
     Dada una pieza con su toma

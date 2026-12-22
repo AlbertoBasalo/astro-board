@@ -116,6 +116,27 @@ test("SC0022 avisa si un elemento usa una frase de otro visual", () => {
   const dir = branded("fuera", [step("Uno", "vas a decir"), { ...step("Dos", "vas a decir"), cue: "lo que vas" }]);
   expect(() => build(openProject(dir), dir)).toThrow('B1: la frase "vas a decir" se dice cuando se ve otro visual');
 });
+const sceneOf = (name: string, template: string, data: object) => {
+  const dir = branded(name, { template, data }), { files, segments: [{ timing, from }] } = build(openProject(dir), dir);
+  return { scene: files["compositions/escena-b1.html"], time: (word: number) => (timing.times[word] - from).toFixed(3) };
+};
+test("SC0023 el ciclo une cada paso con el anterior y vuelve al primero", () => {
+  const { scene, time } = sceneOf("ciclo", "ciclo", { steps: [{ text: "Pido", cue: "Escribe" }, { text: "Miro", cue: "aquí" }, { text: "Corrijo", cue: "que vas" }], again: "decir" });
+  expect(scene).toContain(`tl.fromTo("#escena-b1-arc0",{opacity:0},{opacity:1,duration:.35},${time(1)})`);
+  expect(scene).toContain(`tl.fromTo("#escena-b1-arc2",{opacity:0},{opacity:1,duration:.35},${time(6)})`);
+  expect(scene).toContain(`tl.to("#escena-b1-on0",{opacity:1,duration:.25},${time(6)})`);
+});
+test("SC0024 cada elemento de la lista entra al nombrarlo", () => {
+  const { scene, time } = sceneOf("lista-b", "lista", { items: [{ text: "Uno", cue: "Escribe" }, { text: "<Dos>", cue: "decir" }] });
+  expect(scene).toContain("&lt;Dos&gt;");
+  expect(scene).toMatch(new RegExp(`#escena-b1-i1".*,${time(6)}\\);`));
+});
+test("SC0025 el árbol distingue carpetas y archivos y su nivel", () => {
+  const { scene } = sceneOf("arbol", "arbol", { items: [{ text: "specs/", cue: "Escribe" }, { text: "reservas.md", cue: "aquí", depth: 1, strong: true }] });
+  const [folder, file] = [...scene.matchAll(/class="(i[^"]*)" id="escena-b1-i\d" style="margin-left:(\d+)px"><svg[^>]*><path d="(M\d+)/g)].map((m) => m.slice(1));
+  expect(folder).toEqual(["i", "0", "M20"]);
+  expect(file).toEqual(["i st", "68", "M15"]);
+});
 test("SC0013 limita el vídeo a los bloques pedidos", () => {
   const dir = createProject(home, "video", "corto");
   expect(() => build(openProject(dir), dir, { only: ["B9"] })).toThrow("No existe el bloque B9");
