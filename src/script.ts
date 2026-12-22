@@ -20,11 +20,15 @@ export function parseScript(markdown: string): Block[] {
   return blocks;
 }
 
-/** Posición de la primera palabra de la frase dentro de la voz del bloque. */
-export function findCue(block: Block, phrase: string): number {
+/** Posición de la primera palabra de la frase dentro de la voz del bloque, entre las palabras from y to. */
+export function findCue(block: Block, phrase: string, from = 0, to = block.words.length): number {
   const voice = block.words.map(normalize);
   const cue = tokens(phrase).map(normalize);
-  const at = cue.length ? voice.findIndex((_, i) => cue.every((word, j) => voice[i + j] === word)) : -1;
+  const at = cue.length ? voice.findIndex((_, i) => i >= from && i < to && cue.every((word, j) => voice[i + j] === word)) : -1;
+  if (at < 0 && (from > 0 || to < voice.length)) {
+    findCue(block, phrase);
+    throw new Error(`${block.id}: la frase "${phrase}" se dice cuando se ve otro visual`);
+  }
   if (at < 0) throw new Error(`${block.id}: la frase "${phrase}" no está en la voz del guion`);
   return at;
 }

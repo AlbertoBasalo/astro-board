@@ -3,6 +3,7 @@ import { mkdirSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { parseArgs } from "node:util";
 import { version } from "../package.json";
+import { visualsOf } from "./compose.ts";
 import { addPiece, build, createProject, findPiece, openProject, pieces } from "./project.ts";
 
 const HELP = `AstroBoard ${version}
@@ -58,7 +59,7 @@ async function main() {
   console.log(`${result.name} · ${result.duration.toFixed(1)} s · tiempos ${result.source === "srt" ? "del SRT" : "estimados, sin toma"}`);
   for (const { block, timing, at } of result.segments) {
     const match = timing.match === undefined ? "" : ` · coincide ${Math.round(timing.match * 100)} %${timing.match < 0.6 ? " · REVISAR" : ""}`;
-    console.log(`  ${block.id.padEnd(4)}${at.toFixed(1).padStart(6)} s  ${result.visuals[block.id]?.template ?? "sin visual"}${match}`);
+    console.log(`  ${block.id.padEnd(4)}${at.toFixed(1).padStart(6)} s  ${visualsOf(result.visuals, block.id).map(({ template }) => template).join(" → ") || "sin visual"}${match}`);
   }
   if (command === "ver") return hyperframes("preview", result.out);
   if (command === "comprobar") return hyperframes("check", result.out);

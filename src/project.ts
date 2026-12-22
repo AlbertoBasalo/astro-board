@@ -2,7 +2,7 @@
 import { copyFileSync, existsSync, linkSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { version } from "../package.json";
-import { compose, type Visual } from "./compose.ts";
+import { compose, type Visuals } from "./compose.ts";
 import { parseScript } from "./script.ts";
 import { fontName, loadTheme, logoName, readText } from "./theme.ts";
 import { align, estimate, parseSrt } from "./timing.ts";
@@ -79,7 +79,7 @@ export type BuildOptions = { only?: string[]; subtitles?: boolean };
 
 export function build(project: Project, dir: string, options: BuildOptions = {}) {
   const blocks = parseScript(readText(join(dir, "guion.md")));
-  const visuals: Record<string, Visual> = existsSync(join(dir, "visuales.json")) ? json(join(dir, "visuales.json")) : {};
+  const visuals: Visuals = existsSync(join(dir, "visuales.json")) ? json(join(dir, "visuales.json")) : {};
   const video = take(dir, /\.(mp4|mov)$/i, "vídeo"), srt = take(dir, /\.srt$/i, "SRT");
   if (video && !srt) throw new Error("Hay un vídeo en toma/ pero falta su SRT");
   const transcript = srt && parseSrt(readText(srt));
@@ -123,6 +123,7 @@ const projectGuide = (name: string) => `# ${name} — Instrucciones para agentes
 - El guion (\`guion.md\`) manda. No cambies la voz sin la aprobación de Alberto.
 - Cada \`cue\` de \`visuales.json\` es una frase literal de la voz de su bloque. Si cambias la voz, revisa los \`cue\`.
 - Usa las plantillas \`titulo\`, \`codigo\`, \`flujo\`, \`comparacion\`, \`rotulo\` y \`cierre\`. Los planos son \`completo\` y \`recuadro\`.
+- Un bloque admite una lista de visuales. Se ve uno cada vez y, desde el segundo, cada uno lleva su \`cue\`.
 - La marca del cliente va en \`tema.json\`, en la raíz del proyecto.
 - El vídeo cortado y su SRT van en \`toma/\`. No se suben a Git.
 - No edites \`.astroboard/\` ni \`videos/\`. Se generan.

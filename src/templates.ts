@@ -44,7 +44,7 @@ function codigo(id: string, d: { file: string; highlight?: string[]; checks?: st
   };
 }
 
-function flujo(id: string, d: { steps: (Cue & { note?: string; strong?: boolean })[]; end: string }, at: At): Scene {
+function flujo(id: string, d: { steps: (Cue & { note?: string; strong?: boolean })[]; end?: string }, at: At): Scene {
   return {
     css: `#${id}-box{position:absolute;left:1080px;top:130px;width:720px}
 #${id} .s{position:relative;height:176px;margin-bottom:22px}
@@ -56,10 +56,9 @@ function flujo(id: string, d: { steps: (Cue & { note?: string; strong?: boolean 
     html: `<div id="${id}-box">${d.steps.map((step, i) =>
       `<div class="s" id="${id}-s${i}"><div class="c"><span class="n">${escapeHtml(step.text)}</span><span class="w${step.strong ? " st" : ""}">${escapeHtml(step.note ?? "")}</span></div><div class="on" id="${id}-on${i}"></div></div>`).join("")}</div>`,
     js: d.steps.map((step, i) => {
-      const from = at(step.cue), to = at(d.steps[i + 1]?.cue ?? d.end);
+      const from = at(step.cue), next = d.steps[i + 1]?.cue ?? d.end;
       return `${show(`#${id}-s${i}`, from)}
-tl.fromTo("#${id}-on${i}",{opacity:0},{opacity:1,duration:.25},${s(from)});
-tl.to("#${id}-on${i}",{opacity:0,duration:.3},${s(Math.max(to, from + 0.3))});`;
+tl.fromTo("#${id}-on${i}",{opacity:0},{opacity:1,duration:.25},${s(from)});${next === undefined ? "" : `\ntl.to("#${id}-on${i}",{opacity:0,duration:.3},${s(Math.max(at(next), from + 0.3))});`}`;
     }).join("\n"),
   };
 }

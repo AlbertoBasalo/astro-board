@@ -45,6 +45,27 @@ Característica: Generar el vídeo
     Entonces aparece el logo del tema del proyecto
     Y si no lo define, no aparece ninguno
 
+  @SC0020
+  Escenario: Mostrar varios visuales en un bloque
+    Dado un bloque con una lista de dos visuales
+    Cuando digo la frase de entrada del segundo
+    Entonces el segundo sustituye al primero
+    Y el plano cambia si el segundo usa otro
+
+  @SC0021
+  Escenario: Ordenar mal los visuales de un bloque
+    Dado un bloque con una lista de visuales
+    Cuando falta una frase de entrada o no sigue el orden de la voz
+    Entonces veo el bloque y lo que debo corregir
+    Y no se genera el montaje
+
+  @SC0022
+  Escenario: Usar una frase fuera del tiempo de su visual
+    Dado un bloque con una lista de visuales
+    Cuando un elemento usa una frase que se dice mientras se ve otro visual
+    Entonces veo el bloque y la frase que debo corregir
+    Y no se genera el montaje
+
   @SC0012
   Escenario: Generar el MP4
     Dada una pieza con su toma

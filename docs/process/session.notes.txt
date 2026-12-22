@@ -5,6 +5,7 @@ Solo trabajo abierto. Quita un punto cuando esté hecho. Reglas: process.playboo
 
 NEXT
 ----
+- Crear las plantillas ciclo, lista y arbol, para B3 y B5 del piloto.
 - Generar los bloques B5 y B6 del piloto con una toma real y medir B5 del Blueprint (0,3 segundos). Con ello se cierra R0001.
 - Revisar si los títulos, el rótulo y el cierre se leen sobre una toma real.
 - Revisar "astroboard ver" en el navegador en Windows.
@@ -17,7 +18,7 @@ BLOCK
 
 QUESTION
 --------
-- ¿Cómo se muestran dos visuales en un bloque? B3 y B5 del piloto lo piden.
+- Ninguna
 
 PROBLEM
 -------

@@ -5,10 +5,11 @@ import { fontFaces, logoName, themeVars, type Theme } from "./theme.ts";
 import type { Timing } from "./timing.ts";
 
 export type Layout = "completo" | "recuadro";
-export type Visual = { layout?: Layout; template: string; data: unknown };
+export type Visual = { layout?: Layout; template: string; data: unknown; cue?: string };
+export type Visuals = Record<string, Visual | Visual[]>;
 export type Segment = { block: Block; timing: Timing; from: number; to: number; at: number };
 type Input = {
-  name: string; blocks: Block[]; timings: Timing[]; visuals: Record<string, Visual>;
+  name: string; blocks: Block[]; timings: Timing[]; visuals: Visuals;
   theme: Theme; total: number; hasTake: boolean; only?: string[]; subtitles?: boolean;
 };
 
@@ -38,6 +39,20 @@ export function cut(blocks: Block[], timings: Timing[], total: number, only?: st
     });
 }
 
+export const visualsOf = (visuals: Visuals, id: string): Visual[] => [visuals[id] ?? []].flat();
+
+/** Palabra en la que empieza cada visual de un bloque. El primero empieza con el bloque. */
+function starts(block: Block, list: Visual[]): number[] {
+  const words = list.map(({ cue }, i) => {
+    if (i === 0 && cue) throw new Error(`${block.id}: el primer visual empieza con el bloque. Quita su "cue"`);
+    if (i > 0 && !cue) throw new Error(`${block.id}: falta la "cue" del visual ${i + 1}`);
+    return i === 0 ? 0 : findCue(block, cue!);
+  });
+  const wrong = words.findIndex((word, i) => i > 0 && word <= words[i - 1]);
+  if (wrong > 0) throw new Error(`${block.id}: la "cue" del visual ${wrong + 1} debe ir después de la del visual ${wrong}`);
+  return words;
+}
+
 export function compose(input: Input) {
   const { name, theme, visuals, blocks } = input;
   const orphan = Object.keys(visuals).find((id) => !blocks.some((block) => block.id === id));
@@ -48,18 +63,27 @@ export function compose(input: Input) {
   const hosts: string[] = [], moves: string[] = [];
   let current: Layout | null = null;
 
-  for (const { block, timing, from, to, at } of segments) {
-    const visual = visuals[block.id], layout = visual?.layout ?? "completo";
-    if (!Object.hasOwn(CAMERA, layout)) throw new Error(`${block.id}: el plano debe ser "completo" o "recuadro"`);
+  const move = (layout: Layout, at: number) => {
     if (layout !== current)
       moves.push(current === null
         ? `tl.set("#cam",${CAMERA[layout]}},0);`
         : `tl.to("#cam",${CAMERA[layout]},duration:.6,ease:"power3.inOut"},${s(Math.max(0, at - 0.3))});`);
     current = layout;
-    if (!visual) continue;
-    const id = `escena-${block.id.toLowerCase()}`, length = to - from;
-    const scene = render(visual.template, id, visual.data, (phrase) => Math.max(0, timing.times[findCue(block, phrase)] - from), theme.logo && `assets/${logoName(theme.logo)}`);
-    files[`compositions/${id}.html`] = `<template><style>
+  };
+
+  for (const { block, timing, from, to, at } of segments) {
+    const list = visualsOf(visuals, block.id), words = starts(block, list);
+    if (!list.length) move("completo", at);
+    list.forEach((visual, i) => {
+      const layout = visual.layout ?? "completo", last = i === list.length - 1;
+      if (!Object.hasOwn(CAMERA, layout)) throw new Error(`${block.id}: el plano debe ser "completo" o "recuadro"`);
+      const start = i === 0 ? from : timing.times[words[i]], length = (last ? to : timing.times[words[i + 1]]) - start;
+      const id = `escena-${block.id.toLowerCase()}${i ? `-${i + 1}` : ""}`;
+      const cue = (phrase: string) => Math.max(0, timing.times[findCue(block, phrase, words[i], words[i + 1])] - start);
+      const scene = render(visual.template, id, visual.data, cue, theme.logo && `assets/${logoName(theme.logo)}`);
+      if (length <= 0) return; // La toma no contiene esa parte de la voz.
+      move(layout, at + start - from);
+      files[`compositions/${id}.html`] = `<template><style>
 ${fontFaces(theme)}
 #root{position:absolute;inset:0;${themeVars(theme)};color:var(--text);font-family:"${theme.font}"}
 ${scene.css}
@@ -67,10 +91,11 @@ ${scene.css}
 <script>
 const tl=gsap.timeline({paused:true});
 ${scene.js}
-tl.to("#${id}",{opacity:0,duration:.3,ease:"power2.in"},${s(length - 0.35)});
+tl.to("#${id}",{opacity:0,duration:.3,ease:"power2.in"},${s(Math.max(0, length - 0.35))});
 window.__timelines["${id}"]=tl;
 </script></template>`;
-    hosts.push(`<div id="${id}" data-composition-id="${id}" data-composition-src="compositions/${id}.html" data-track-kind="graphics" data-start="${s(at)}" data-duration="${s(length)}" data-track-index="2" data-width="1920" data-height="1080" style="z-index:3"></div>`);
+      hosts.push(`<div id="${id}" data-composition-id="${id}" data-composition-src="compositions/${id}.html" data-track-kind="graphics" data-start="${s(at + start - from)}" data-duration="${s(length)}" data-track-index="2" data-width="1920" data-height="1080" style="z-index:3"></div>`);
+    });
   }
 
   files["index.html"] = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${escapeHtml(name)}</title><script src="assets/gsap.min.js"></script><style>

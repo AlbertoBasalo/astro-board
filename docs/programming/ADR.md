@@ -53,3 +53,29 @@ Lee el [Blueprint](programming.blueprint.md) para conocer la tecnología.
 **Motivo** El logo de Alberto en el vídeo de un cliente es peor que un vídeo sin logo.
 
 **Consecuencia** Un proyecto propio con `tema.json` debe indicar su `logo`, aunque solo cambie un color.
+
+## ADR 6 · Mostrar varios visuales en un bloque
+
+**Contexto** B3 del piloto pide un ciclo y una lista. B5 pide un título y un árbol de carpetas. El formato admite un visual por bloque, y las plantillas ocupan toda la mitad derecha.
+
+**Decisión** Un bloque admite un visual, como ahora, o una lista de visuales. Se ve uno cada vez.
+El primero empieza con el bloque. Cada uno de los siguientes lleva su propia `cue` y sustituye al anterior al decir esa frase. Cada visual puede tener su `layout`.
+
+```json
+"B5": [
+  { "template": "titulo", "data": { "lines": [{ "text": "Primero el qué.", "cue": "qué debe hacer el sistema" }] } },
+  { "template": "arbol", "cue": "sino en un archivo", "data": {} }
+]
+```
+
+AstroBoard avisa si falta una `cue` o si las frases no siguen el orden de la voz. También avisa si un elemento usa una frase que se dice cuando se ve otro visual. El ejemplo usa `arbol`, que todavía no existe.
+
+**Motivo** No hay que adaptar las plantillas a menos espacio y el texto conserva su tamaño. Los proyectos actuales siguen funcionando sin cambios.
+Cambiar de plano dentro de un bloque también servirá para las demos de pantalla.
+
+**Alternativas**
+
+- Mostrar dos visuales a la vez. Cada plantilla necesitaría una versión reducida, con textos más pequeños.
+- Dividir el bloque en dos. No necesita código, pero obliga a cambiar el guion.
+
+**Consecuencia** Cambia el formato de proyecto, así que sigue la ruta Contrato. Un título no puede quedarse junto al árbol. `rotulo` y `cierre` conservan `lines`.

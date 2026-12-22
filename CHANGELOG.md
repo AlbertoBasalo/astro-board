@@ -7,6 +7,7 @@
 ### Novedades
 
 - Los vídeos usan la marca 2027 de Alberto, con sus tipografías incluidas.
+- Muestra varios visuales en un bloque, uno cada vez, con una lista en `visuales.json`.
 - Presenta a quien habla con la plantilla `rotulo` y termina el vídeo con `cierre`.
 - Añade a `tema.json` la tipografía de los títulos (`title`), los caracteres de cada archivo (`range`) y el logo (`logo`).
 

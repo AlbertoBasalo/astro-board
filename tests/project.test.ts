@@ -95,6 +95,27 @@ test("SC0019 usa el logo del cliente y avisa si falta", () => {
   const { out } = build(openProject(dir), dir);
   expect(readFileSync(join(out, "assets/logo.png"), "utf8")).toBe("x");
 });
+const step = (text: string, cue: string) => ({ template: "titulo", data: { lines: [{ text, cue }] } });
+test("SC0020 un visual sustituye al anterior al decir su frase y cambia el plano", () => {
+  const dir = branded("lista", [step("Uno", "Escribe aquí"), { ...step("Dos", "vas a decir"), cue: "lo que vas", layout: "recuadro" }] as any);
+  const { files, segments: [{ timing, from, to }] } = build(openProject(dir), dir), at = timing.times[2] - from;
+  const host = (id: string) => files["index.html"].match(new RegExp(`<div id="${id}".*?data-start="(.*?)" data-duration="(.*?)"`))!.slice(1).map(Number);
+  expect(host("escena-b1")[1]).toBeCloseTo(at, 2);
+  expect(host("escena-b1-2")[0]).toBeCloseTo(at, 2);
+  expect(host("escena-b1-2")[1]).toBeCloseTo(to - from - at, 2);
+  expect(files["index.html"]).toContain(`ease:"power3.inOut"},${(at - 0.3).toFixed(3)})`);
+});
+test("SC0021 avisa si falta una frase de entrada o está desordenada", () => {
+  const run = (name: string, ...list: object[]) => { const dir = branded(name, list); return () => build(openProject(dir), dir); };
+  const one = step("Uno", "Escribe aquí"), two = step("Dos", "vas a decir");
+  expect(run("sin-cue", one, two)).toThrow('B1: falta la "cue" del visual 2');
+  expect(run("primero", { ...one, cue: "Escribe" })).toThrow("B1: el primer visual empieza con el bloque");
+  expect(run("orden", one, { ...two, cue: "vas a" }, { ...two, cue: "lo que" })).toThrow('la "cue" del visual 3 debe ir después');
+});
+test("SC0022 avisa si un elemento usa una frase de otro visual", () => {
+  const dir = branded("fuera", [step("Uno", "vas a decir"), { ...step("Dos", "vas a decir"), cue: "lo que vas" }]);
+  expect(() => build(openProject(dir), dir)).toThrow('B1: la frase "vas a decir" se dice cuando se ve otro visual');
+});
 test("SC0013 limita el vídeo a los bloques pedidos", () => {
   const dir = createProject(home, "video", "corto");
   expect(() => build(openProject(dir), dir, { only: ["B9"] })).toThrow("No existe el bloque B9");

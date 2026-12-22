@@ -69,6 +69,7 @@ Un vídeo suelto guarda `guion.md`, `visuales.json` y `toma/` en la raíz. No ha
 
 - **`guion.md`** — Cada bloque empieza con `## B1. Título`. Su voz está entre `**Voz:**` y `**Visual:**`. El resto es libre.
 - **`visuales.json`** — La clave es el ID del bloque. Un bloque sin entrada muestra solo la toma.
+  - El valor es un visual o una lista. De una lista se ve uno cada vez. Desde el segundo, cada visual lleva su `cue` y sustituye al anterior.
   - `layout` admite `completo`, que es el valor por defecto, y `recuadro`.
   - `template` admite `titulo`, `codigo`, `flujo`, `comparacion`, `rotulo` y `cierre`.
   - `data` contiene los datos de la plantilla. Cada `cue` es una frase de entrada.
