@@ -100,4 +100,4 @@ Las [Features](../product/features/) definen el comportamiento. Aquí van solo l
 
 ## Verificación
 
-Ejecuta `bun run verify`. Comprueba B3 con un PATH sin Node, B4 en los dos sistemas y B5 con una toma real.
+Ejecuta `bun run verify`. SC0012 genera un vídeo real, así que necesita FFmpeg y tarda unos segundos. Comprueba B3 con un PATH sin Node, B4 en los dos sistemas y B5 con una toma real.

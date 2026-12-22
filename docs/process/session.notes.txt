@@ -7,8 +7,6 @@ NEXT
 ----
 - Generar los bloques B5 y B6 del piloto con una toma real y medir B5 del Blueprint (0,3 segundos). Con ello se cierra R0001.
 - Revisar si los títulos, el rótulo y el cierre se leen sobre una toma real.
-- Revisar "astroboard ver" en el navegador en Windows.
-- Añadir pruebas para SC0012 y SC0014.
 - Ejecutar en Linux las pruebas de lectura de archivos con BOM (B4 del Blueprint).
 
 BLOCK
