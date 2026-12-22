@@ -4,8 +4,8 @@ import { dirname, join } from "node:path";
 
 const COLORS = ["bg", "surface", "line", "text", "muted", "accent", "ok"] as const;
 type Color = (typeof COLORS)[number];
-export type FontFile = { family: string; file: string; weight?: string };
-export type Theme = Record<Color, string> & { font: string; mono: string; fontFiles: FontFile[] };
+export type FontFile = { family: string; file: string; weight?: string; range?: string };
+export type Theme = Record<Color, string> & { font: string; mono: string; title: string; fontFiles: FontFile[] };
 
 /** Lee texto sin la marca BOM que añaden algunos programas de Windows. */
 export const readText = (path: string) => readFileSync(path, "utf8").replace(/^\uFEFF/, "");
@@ -20,7 +20,12 @@ export function loadTheme(projectDir: string, file = DEFAULT): Theme {
     return theme;
   };
   const own = join(projectDir, "tema.json");
-  const theme = { fontFiles: [], ...read(file), ...(existsSync(own) ? read(own) : {}) } as Theme;
+  const base = read(file), changes = existsSync(own) ? read(own) : {};
+  const theme = { ...base, ...changes } as Theme;
+  // La marca de un cliente no hereda la tipografía de títulos de Alberto.
+  theme.title = changes.title ?? changes.font ?? base.title ?? theme.font;
+  const added = changes.fontFiles ?? [], used = [theme.font, theme.mono, theme.title];
+  theme.fontFiles = [...(base.fontFiles ?? []).filter(({ family }) => used.includes(family) && !added.some((font) => font.family === family)), ...added];
   for (const color of COLORS)
     if (!/^#[0-9a-f]{6}$/i.test(theme[color] ?? "")) throw new Error(`Tema: "${color}" debe ser un color #rrggbb`);
   for (const font of theme.fontFiles)
@@ -29,11 +34,11 @@ export function loadTheme(projectDir: string, file = DEFAULT): Theme {
 }
 
 export const themeVars = (theme: Theme) =>
-  [...COLORS.map((color) => `--${color}:${theme[color]}`), `--mono:"${theme.mono}"`].join(";");
+  [...COLORS.map((color) => `--${color}:${theme[color]}`), `--mono:"${theme.mono}"`, `--title:"${theme.title}"`].join(";");
 
 export const fontFaces = (theme: Theme) =>
   theme.fontFiles.map((font, i) =>
-    `@font-face{font-family:"${font.family}";src:url("assets/fonts/${fontName(font, i)}");font-weight:${font.weight ?? "100 900"}}`,
+    `@font-face{font-family:"${font.family}";src:url("assets/fonts/${fontName(font, i)}");font-weight:${font.weight ?? "100 900"}${font.range ? `;unicode-range:${font.range}` : ""}}`,
   ).join("\n");
 
 export const fontName = (font: FontFile, i: number) => `f${i}.${font.file.split(".").at(-1)}`;

@@ -38,6 +38,7 @@ No busca servir a otros usuarios.
 ## Dominio
 
 Usa el [glosario](glossary.md) para nombrar las partes de un proyecto.
+El [sistema de diseño](DESIGN.md) define el aspecto de los vídeos.
 
 ## Comportamiento
 

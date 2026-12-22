@@ -11,4 +11,11 @@
 10:47 INFO Corregida la lectura con BOM. Pasaron los tipos y 18 pruebas.
 10:48 INFO "astroboard comprobar" repetido en el piloto sin errores. El guion y los visuales no cambiaron.
 10:48 WARN Sin validar con una toma real ni con el SRT de Filmora. "astroboard ver" solo se probó hasta el arranque del servidor.
-10:51 INFO Creado el repositorio Git local en main con el primer commit. Falta el origen en GitHub.
+10:51 INFO Creado el repositorio Git local en main con el primer commit.
+11:06 INFO Subido main a GitHub. R0001 y el Roadmap indican que Windows está validado. R0001 sigue abierta hasta probar una toma real.
+11:07 INFO Abierta R0002 para aplicar la identidad 2027, según el commit a1bf715 de AlbertoBasalo/albertobasalo.
+11:09 INFO El tema por defecto usa la paleta oscura, Audiowide, Inter y Fira Code con archivos incluidos. tema.json admite "title" y "range".
+11:10 INFO Pasaron los tipos y 21 pruebas. Regenerados B5 y B6 del piloto y revisados sus fotogramas.
+11:12 INFO "astroboard comprobar" sin errores en B5 a B8 en una copia del piloto. Revisadas las cuatro plantillas.
+11:12 ERROR "astroboard comprobar" terminaba con éxito sin mostrar el informe, una de cada dos veces. HyperFrames perdía la salida al reutilizar su proceso.
+11:12 INFO Desactivada esa reutilización con HYPERFRAMES_NO_WARM_CHECK. Seis ejecuciones seguidas mostraron el informe.

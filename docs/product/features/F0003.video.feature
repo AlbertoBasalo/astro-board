@@ -9,6 +9,19 @@ Característica: Generar el vídeo
     Cuando preparo el montaje
     Entonces sus colores y tipografías sustituyen a los del tema por defecto
 
+  @SC0015 @S0001
+  Escenario: Usar la tipografía de un cliente en los títulos
+    Dado un proyecto con "font" y sin "title" en "tema.json"
+    Cuando preparo el montaje
+    Entonces los títulos usan la tipografía del cliente
+
+  @SC0016
+  Escenario: Usar la marca de Alberto por defecto
+    Dado un proyecto sin "tema.json"
+    Cuando preparo el montaje
+    Entonces los colores y las tipografías son los de la identidad 2027
+    Y las tipografías se cargan desde archivos incluidos en AstroBoard
+
   @SC0012
   Escenario: Generar el MP4
     Dada una pieza con su toma

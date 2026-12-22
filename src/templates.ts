@@ -14,7 +14,7 @@ const show = (selector: string, at: number, from = "{opacity:0,y:18}") =>
 function titulo(id: string, d: { lines: Cue[] }, at: At): Scene {
   return {
     css: `#${id}-box{position:absolute;left:1010px;top:360px;width:800px}
-#${id} .l{font-size:84px;line-height:1.08;font-weight:700;letter-spacing:-.02em}
+#${id} .l{font-family:var(--title);font-size:72px;line-height:1.15;text-wrap:balance;font-weight:700;font-synthesis:none}
 #${id} .l+.l{color:var(--accent);margin-top:18px}`,
     html: `<div id="${id}-box">${d.lines.map((l, i) => `<div class="l" id="${id}-l${i}">${escapeHtml(l.text)}</div>`).join("")}</div>`,
     js: d.lines.map((l, i) => show(`#${id}-l${i}`, at(l.cue))).join("\n"),
@@ -27,7 +27,7 @@ function codigo(id: string, d: { file: string; highlight?: string[]; checks?: st
     words.length ? escapeHtml(text).replace(new RegExp(`(?<![\\p{L}])(${words.join("|")})(?![\\p{L}])`, "gu"), "<b>$1</b>") : escapeHtml(text);
   const checked = d.groups.map((g, i) => ({ g, i })).filter(({ g }) => d.checks && !g.heading);
   return {
-    css: `#${id}-box{position:absolute;left:96px;top:90px;width:1290px;height:790px;background:var(--surface);border-radius:14px;overflow:hidden}
+    css: `#${id}-box{position:absolute;left:96px;top:90px;width:1290px;height:790px;box-sizing:border-box;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
 #${id} .tab{font:400 30px var(--mono);color:var(--muted);padding:26px 44px;border-bottom:1px solid var(--line)}
 #${id} .g{position:relative;font:400 38px/1.55 var(--mono);padding:0 90px 0 44px;margin-top:44px;white-space:pre}
 #${id} .g.h{font-weight:700;font-size:42px}
@@ -48,8 +48,8 @@ function flujo(id: string, d: { steps: (Cue & { note?: string; strong?: boolean 
   return {
     css: `#${id}-box{position:absolute;left:1080px;top:130px;width:720px}
 #${id} .s{position:relative;height:176px;margin-bottom:22px}
-#${id} .c{position:absolute;inset:0;background:var(--surface);border-radius:14px;padding:0 40px;display:flex;align-items:center;justify-content:space-between}
-#${id} .on{position:absolute;inset:0;border:4px solid var(--accent);border-radius:14px}
+#${id} .c{position:absolute;inset:0;box-sizing:border-box;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:0 40px;display:flex;align-items:center;justify-content:space-between}
+#${id} .on{position:absolute;inset:0;box-sizing:border-box;border:4px solid var(--accent);border-radius:16px}
 #${id} .n{font-size:52px;font-weight:700}
 #${id} .w{font-size:30px;color:var(--muted)}
 #${id} .w.st{color:var(--accent)}`,
@@ -73,7 +73,7 @@ function comparacion(id: string, d: { columns: [string, string]; rows: { label: 
 #${id} .r.h :nth-child(3){color:var(--accent)}
 #${id} .k{font-size:32px;color:var(--muted)}
 #${id} .v{font-size:42px;font-weight:700}
-#${id}-q{position:absolute;left:96px;top:300px;width:1240px;font-size:112px;line-height:1.05;font-weight:700;letter-spacing:-.025em}`,
+#${id}-q{position:absolute;left:96px;top:300px;width:1240px;font-family:var(--title);font-size:96px;line-height:1.15;text-wrap:balance;font-weight:700;font-synthesis:none}`,
     html: `<div id="${id}-box"><div class="r h" id="${id}-h"><span></span><span>${escapeHtml(d.columns[0])}</span><span>${escapeHtml(d.columns[1])}</span></div>${d.rows.map((r, i) =>
       `<div class="r"><span class="k" id="${id}-k${i}">${escapeHtml(r.label)}</span><span class="v" id="${id}-a${i}">${escapeHtml(r.a.text)}</span><span class="v" id="${id}-b${i}">${escapeHtml(r.b.text)}</span></div>`).join("")}</div>${d.closing ? `<div id="${id}-q">${escapeHtml(d.closing.text)}</div>` : ""}`,
     js: [

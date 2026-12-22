@@ -3,6 +3,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "no
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { addPiece, build, createProject, findPiece, openProject, pieces } from "../src/project.ts";
+import { loadTheme } from "../src/theme.ts";
 
 let home: string;
 beforeEach(() => { home = mkdtempSync(join(tmpdir(), "astroboard-")); });
@@ -35,6 +36,31 @@ test("SC0011 aplica el tema del proyecto", () => {
   expect(readFileSync(join(out, "compositions/escena-b1.html"), "utf8")).toContain("--accent:#123456");
   writeFileSync(join(dir, "tema.json"), '{"accent":"azul"}');
   expect(() => build(openProject(dir), dir)).toThrow('"accent" debe ser un color');
+});
+test("SC0015 usa la tipografía del cliente en los títulos", () => {
+  const dir = createProject(home, "video", "cliente");
+  const scene = () => build(openProject(dir), dir).files["compositions/escena-b1.html"];
+  writeFileSync(join(dir, "tema.json"), '{"font":"Georgia"}');
+  expect(scene()).toContain('--title:"Georgia"');
+  expect(scene()).not.toContain("Audiowide");
+  writeFileSync(join(dir, "tema.json"), '{"font":"Georgia","title":"Fira Code"}');
+  expect(scene()).toContain('--title:"Fira Code"');
+});
+test("SC0015 sustituye los archivos de una familia que redefine el cliente", () => {
+  const dir = createProject(home, "video", "familia");
+  writeFileSync(join(dir, "inter.woff2"), "");
+  writeFileSync(join(dir, "tema.json"), '{"fontFiles":[{"family":"Inter","file":"inter.woff2"}]}');
+  const { fontFiles } = loadTheme(dir);
+  expect(fontFiles.filter(({ family }) => family === "Inter").map(({ file }) => file)).toEqual([join(dir, "inter.woff2")]);
+  expect(fontFiles.some(({ family }) => family === "Fira Code")).toBe(true);
+});
+test("SC0016 aplica la marca de Alberto con sus tipografías incluidas", () => {
+  const dir = createProject(home, "video", "propio"), { out, files } = build(openProject(dir), dir);
+  const scene = files["compositions/escena-b1.html"];
+  for (const value of ["--bg:#070D19", "--accent:#34D399", '--title:"Audiowide"', '--mono:"Fira Code"']) expect(scene).toContain(value);
+  const sources = [...scene.matchAll(/url\("(assets\/fonts\/[^"]+)"\)/g)];
+  expect(sources).toHaveLength(7);
+  for (const [, file] of sources) expect(existsSync(join(out, file))).toBe(true);
 });
 test("SC0013 limita el vídeo a los bloques pedidos", () => {
   const dir = createProject(home, "video", "corto");

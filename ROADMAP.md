@@ -6,8 +6,8 @@
 
 La prioridad actual es completar un vídeo real de principio a fin.
 
-1. **Piloto.** Validar en Windows y generar el vídeo de introducción a SDD con una toma real.
-2. **Marca.** Aplicar la imagen definitiva, con logo y cierre.
+1. **Piloto.** Generar el vídeo de introducción a SDD con una toma real.
+2. **Marca.** Añadir el símbolo `A_` a los vídeos, en el rótulo y en el cierre.
 3. **Plantillas del piloto.** Añadir rótulo, lista, chat, contador, árbol de carpetas y cierre.
 
 ## Próximamente
