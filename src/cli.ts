@@ -22,7 +22,8 @@ async function hyperframes(...args: string[]) {
   const cli = join(dirname(Bun.resolveSync("hyperframes/package.json", import.meta.dir)), "bin/hyperframes.mjs");
   const child = Bun.spawn([process.execPath, cli, ...args], {
     stdio: ["inherit", "inherit", "inherit"],
-    env: { ...process.env, HYPERFRAMES_NO_TELEMETRY: "1" },
+    // Con Bun en Windows, el proceso que HyperFrames reutiliza en "check" pierde el informe.
+    env: { ...process.env, HYPERFRAMES_NO_TELEMETRY: "1", HYPERFRAMES_NO_WARM_CHECK: "1" },
   });
   if (await child.exited) throw new Error(`HyperFrames ha fallado al ejecutar "${args[0]}"`);
 }
