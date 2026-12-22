@@ -4,7 +4,7 @@ import { basename, dirname, join, relative, resolve } from "node:path";
 import { version } from "../package.json";
 import { compose, type Visual } from "./compose.ts";
 import { parseScript } from "./script.ts";
-import { fontName, loadTheme, readText } from "./theme.ts";
+import { fontName, loadTheme, logoName, readText } from "./theme.ts";
 import { align, estimate, parseSrt } from "./timing.ts";
 
 export type Project = { dir: string; name: string; version: string };
@@ -96,6 +96,7 @@ export function build(project: Project, dir: string, options: BuildOptions = {})
   for (const [file, text] of Object.entries(result.files)) write(join(out, file), text);
   copyFileSync(join(dirname(Bun.resolveSync("gsap/package.json", import.meta.dir)), "dist/gsap.min.js"), join(assets, "gsap.min.js"));
   theme.fontFiles.forEach((font, i) => copyFileSync(font.file, join(assets, "fonts", fontName(font, i))));
+  if (theme.logo) copyFileSync(theme.logo, join(assets, logoName(theme.logo)));
   if (video) try { linkSync(video, join(assets, "toma.mp4")); } catch { copyFileSync(video, join(assets, "toma.mp4")); }
   return { ...result, out, name, source: srt ? ("srt" as const) : ("estimado" as const), visuals };
 }
@@ -121,7 +122,7 @@ const projectGuide = (name: string) => `# ${name} — Instrucciones para agentes
 
 - El guion (\`guion.md\`) manda. No cambies la voz sin la aprobación de Alberto.
 - Cada \`cue\` de \`visuales.json\` es una frase literal de la voz de su bloque. Si cambias la voz, revisa los \`cue\`.
-- Usa las plantillas \`titulo\`, \`codigo\`, \`flujo\` y \`comparacion\`. Los planos son \`completo\` y \`recuadro\`.
+- Usa las plantillas \`titulo\`, \`codigo\`, \`flujo\`, \`comparacion\`, \`rotulo\` y \`cierre\`. Los planos son \`completo\` y \`recuadro\`.
 - La marca del cliente va en \`tema.json\`, en la raíz del proyecto.
 - El vídeo cortado y su SRT van en \`toma/\`. No se suben a Git.
 - No edites \`.astroboard/\` ni \`videos/\`. Se generan.

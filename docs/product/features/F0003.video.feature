@@ -22,6 +22,26 @@ Característica: Generar el vídeo
     Entonces los colores y las tipografías son los de la identidad 2027
     Y las tipografías se cargan desde archivos incluidos en AstroBoard
 
+  @SC0017
+  Escenario: Presentar a quien habla
+    Dado un bloque con la plantilla "rotulo"
+    Cuando digo su frase de entrada
+    Entonces aparecen el logo, el nombre y el detalle
+    Y desaparecen a los cinco segundos
+
+  @SC0018
+  Escenario: Cerrar el vídeo
+    Dado un bloque con la plantilla "cierre" y un título
+    Cuando digo la frase de entrada del cierre
+    Entonces el logo y la dirección sustituyen al título
+
+  @SC0019 @S0001
+  Escenario: Usar el logo de un cliente
+    Dado un proyecto con "tema.json"
+    Cuando preparo el montaje
+    Entonces aparece el logo del tema del proyecto
+    Y si no lo define, no aparece ninguno
+
   @SC0012
   Escenario: Generar el MP4
     Dada una pieza con su toma

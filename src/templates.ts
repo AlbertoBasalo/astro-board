@@ -84,14 +84,45 @@ function comparacion(id: string, d: { columns: [string, string]; rows: { label: 
   };
 }
 
-// Los datos llegan de visuales.json; render() convierte un dato que falta en un error claro.
-const TEMPLATES: Record<string, (id: string, data: any, at: At) => Scene> = { titulo, codigo, flujo, comparacion };
+const image = (id: string, logo?: string) => (logo ? `<img id="${id}-logo" src="${logo}" alt="">` : "");
 
-export function render(template: string, id: string, data: unknown, at: At): Scene {
+function rotulo(id: string, d: Cue & { name: string; detail: string; lines?: Cue[] }, at: At, logo?: string): Scene {
+  const title = titulo(id, { lines: d.lines ?? [] }, at), from = at(d.cue);
+  return {
+    css: `${title.css}
+#${id}-card{position:absolute;left:1010px;top:760px;max-width:800px;box-sizing:border-box;display:flex;align-items:center;gap:28px;padding:24px 32px;background:var(--surface);border:1px solid var(--line);border-radius:16px}
+#${id}-logo{width:104px;height:104px;object-fit:contain}
+#${id} .n{font-family:var(--title);font-size:44px;line-height:1.2;font-weight:700;font-synthesis:none}
+#${id} .d{font-size:30px;line-height:1.3;color:var(--muted);margin-top:6px}`,
+    html: `${d.lines ? title.html : ""}<div id="${id}-card">${image(id, logo)}<div><div class="n">${escapeHtml(d.name)}</div><div class="d">${escapeHtml(d.detail)}</div></div></div>`,
+    js: `${title.js}
+${show(`#${id}-card`, from, "{opacity:0,x:-24}")}
+tl.to("#${id}-card",{opacity:0,duration:.3},${s(from + 5)});`,
+  };
+}
+
+function cierre(id: string, d: Cue & { lines?: Cue[] }, at: At, logo?: string): Scene {
+  const title = titulo(id, { lines: d.lines ?? [] }, at), from = at(d.cue);
+  return {
+    css: `${title.css}
+#${id}-end{position:absolute;left:1010px;top:300px;width:800px;display:flex;flex-direction:column;align-items:center;gap:40px;text-align:center}
+#${id}-logo{width:260px;height:260px;object-fit:contain}
+#${id}-end div{font-family:var(--title);font-size:60px;line-height:1.15;font-weight:700;font-synthesis:none}`,
+    html: `${d.lines ? title.html : ""}<div id="${id}-end">${image(id, logo)}<div>${escapeHtml(d.text)}</div></div>`,
+    js: `${title.js}
+${d.lines ? `tl.to("#${id}-box",{opacity:0,duration:.3},${s(Math.max(0, from - 0.35))});` : ""}
+${show(`#${id}-end`, from)}`,
+  };
+}
+
+// Los datos llegan de visuales.json; render() convierte un dato que falta en un error claro.
+const TEMPLATES: Record<string, (id: string, data: any, at: At, logo?: string) => Scene> = { titulo, codigo, flujo, comparacion, rotulo, cierre };
+
+export function render(template: string, id: string, data: unknown, at: At, logo?: string): Scene {
   const make = Object.hasOwn(TEMPLATES, template) ? TEMPLATES[template] : null;
   if (!make) throw new Error(`No existe la plantilla "${template}". Hay: ${Object.keys(TEMPLATES).join(", ")}`);
   try {
-    return make(id, data, at);
+    return make(id, data, at, logo);
   } catch (error) {
     if (error instanceof TypeError) throw new Error(`Faltan datos para la plantilla "${template}" (${error.message})`);
     throw error;

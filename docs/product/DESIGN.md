@@ -37,4 +37,5 @@ Los archivos y sus licencias están en `theme/fonts/`. No uses Google Fonts.
 
 ## Símbolo
 
-El símbolo `A_` está pendiente. Se añadirá con las plantillas de rótulo y cierre.
+El símbolo `A_` es el `logo` del tema por defecto. Aparece en las plantillas `rotulo` y `cierre`.
+Es una copia de `a-mark-dark.svg`. No lo redibujes ni cambies sus colores.

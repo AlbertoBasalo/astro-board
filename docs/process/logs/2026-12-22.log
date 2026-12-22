@@ -19,3 +19,6 @@
 11:12 INFO "astroboard comprobar" sin errores en B5 a B8 en una copia del piloto. Revisadas las cuatro plantillas.
 11:12 ERROR "astroboard comprobar" terminaba con éxito sin mostrar el informe, una de cada dos veces. HyperFrames perdía la salida al reutilizar su proceso.
 11:12 INFO Desactivada esa reutilización con HYPERFRAMES_NO_WARM_CHECK. Seis ejecuciones seguidas mostraron el informe.
+11:16 INFO Añadidas las plantillas rotulo y cierre y el campo "logo" del tema (R0003). Pasaron los tipos y 25 pruebas.
+11:16 INFO "astroboard comprobar" sin errores en B2 y B9 en una copia del piloto. Revisados los fotogramas con la marca de Alberto y con una de cliente.
+11:17 INFO Añadidos B2 y B9 a visuales.json del piloto. "astroboard comprobar" sin errores en el piloto completo.

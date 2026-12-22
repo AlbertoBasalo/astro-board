@@ -62,6 +62,39 @@ test("SC0016 aplica la marca de Alberto con sus tipografías incluidas", () => {
   expect(sources).toHaveLength(7);
   for (const [, file] of sources) expect(existsSync(join(out, file))).toBe(true);
 });
+const branded = (name: string, visual: object, theme?: object) => {
+  const dir = createProject(home, "video", name);
+  writeFileSync(join(dir, "visuales.json"), JSON.stringify({ B1: visual }));
+  if (theme) writeFileSync(join(dir, "tema.json"), JSON.stringify(theme));
+  return dir;
+};
+const NAMEPLATE = { template: "rotulo", data: { name: "Ana & Co", detail: "Formación", cue: "Escribe aquí" } };
+test("SC0017 muestra el rótulo con el logo y lo retira a los cinco segundos", () => {
+  const dir = branded("rotulo", NAMEPLATE), { out, files, segments } = build(openProject(dir), dir);
+  const scene = files["compositions/escena-b1.html"], from = segments[0].timing.times[0];
+  expect(scene).toContain("Ana &amp; Co");
+  expect(scene).toContain('src="assets/logo.svg"');
+  expect(existsSync(join(out, "assets/logo.svg"))).toBe(true);
+  expect(scene).toContain(`tl.to("#escena-b1-card",{opacity:0,duration:.3},${(from + 5).toFixed(3)})`);
+});
+test("SC0018 el cierre sustituye al título", () => {
+  const dir = branded("cierre", { template: "cierre", data: { text: "aicode.academy", cue: "vas a decir", lines: [{ text: "Fin", cue: "Escribe" }] } });
+  const scene = build(openProject(dir), dir).files["compositions/escena-b1.html"];
+  expect(scene.indexOf('tl.to("#escena-b1-box",{opacity:0')).toBeGreaterThan(scene.indexOf('tl.fromTo("#escena-b1-l0"'));
+  expect(scene).toContain('tl.fromTo("#escena-b1-end"');
+});
+test("SC0019 no muestra el logo de Alberto en la marca de un cliente", () => {
+  const dir = branded("ajeno", NAMEPLATE, { accent: "#123456" }), { out, files } = build(openProject(dir), dir);
+  expect(files["compositions/escena-b1.html"]).not.toContain("<img");
+  expect(existsSync(join(out, "assets/logo.svg"))).toBe(false);
+});
+test("SC0019 usa el logo del cliente y avisa si falta", () => {
+  const dir = branded("suyo", NAMEPLATE, { logo: "marca.png" });
+  expect(() => build(openProject(dir), dir)).toThrow("no existe el logo");
+  writeFileSync(join(dir, "marca.png"), "x");
+  const { out } = build(openProject(dir), dir);
+  expect(readFileSync(join(out, "assets/logo.png"), "utf8")).toBe("x");
+});
 test("SC0013 limita el vídeo a los bloques pedidos", () => {
   const dir = createProject(home, "video", "corto");
   expect(() => build(openProject(dir), dir, { only: ["B9"] })).toThrow("No existe el bloque B9");

@@ -1,7 +1,7 @@
 // Monta la composición de HyperFrames: página raíz, toma, escenas y subtítulos.
 import { findCue, type Block } from "./script.ts";
 import { escapeHtml, render } from "./templates.ts";
-import { fontFaces, themeVars, type Theme } from "./theme.ts";
+import { fontFaces, logoName, themeVars, type Theme } from "./theme.ts";
 import type { Timing } from "./timing.ts";
 
 export type Layout = "completo" | "recuadro";
@@ -58,7 +58,7 @@ export function compose(input: Input) {
     current = layout;
     if (!visual) continue;
     const id = `escena-${block.id.toLowerCase()}`, length = to - from;
-    const scene = render(visual.template, id, visual.data, (phrase) => Math.max(0, timing.times[findCue(block, phrase)] - from));
+    const scene = render(visual.template, id, visual.data, (phrase) => Math.max(0, timing.times[findCue(block, phrase)] - from), theme.logo && `assets/${logoName(theme.logo)}`);
     files[`compositions/${id}.html`] = `<template><style>
 ${fontFaces(theme)}
 #root{position:absolute;inset:0;${themeVars(theme)};color:var(--text);font-family:"${theme.font}"}
