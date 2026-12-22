@@ -1,6 +1,6 @@
 {
   "bg": "#070D19", "surface": "#0F172A", "line": "#1E293B",
-  "text": "#E2E8F0", "muted": "#94A3B8", "accent": "#34D399", "ok": "#34D399",
+  "text": "#E2E8F0", "muted": "#94A3B8", "accent": "#34D399", "ok": "#34D399", "warning": "#FBBF24",
   "font": "Inter", "mono": "Fira Code", "title": "Audiowide",
   "logo": "logo.svg",
   "fontFiles": [

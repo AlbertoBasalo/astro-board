@@ -2,7 +2,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
-const COLORS = ["bg", "surface", "line", "text", "muted", "accent", "ok"] as const;
+const COLORS = ["bg", "surface", "line", "text", "muted", "accent", "ok", "warning"] as const;
 type Color = (typeof COLORS)[number];
 export type FontFile = { family: string; file: string; weight?: string; range?: string };
 export type Theme = Record<Color, string> & { font: string; mono: string; title: string; logo?: string; fontFiles: FontFile[] };

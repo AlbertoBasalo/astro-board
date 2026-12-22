@@ -85,6 +85,20 @@ Característica: Generar el vídeo
     Cuando digo la frase de una carpeta o de un archivo
     Entonces aparece con su icono y dentro de su carpeta
 
+  @SC0026
+  Escenario: Contar hasta pasar un límite
+    Dado un bloque con la plantilla "contador" y un límite
+    Cuando digo su frase de entrada
+    Entonces el número avanza desde el valor inicial hasta el final
+    Y cambia al color de aviso al pasar el límite
+
+  @SC0027
+  Escenario: Perder preguntas en un chat
+    Dado un bloque con la plantilla "chat"
+    Cuando digo la frase de cada pregunta
+    Entonces la pregunta aparece debajo del mensaje
+    Y al decir la frase de desplazamiento, el chat sube y las preguntas se pierden
+
   @SC0012
   Escenario: Generar el MP4
     Dada una pieza con su toma

@@ -122,7 +122,7 @@ const projectGuide = (name: string) => `# ${name} — Instrucciones para agentes
 
 - El guion (\`guion.md\`) manda. No cambies la voz sin la aprobación de Alberto.
 - Cada \`cue\` de \`visuales.json\` es una frase literal de la voz de su bloque. Si cambias la voz, revisa los \`cue\`.
-- Usa las plantillas \`titulo\`, \`codigo\`, \`flujo\`, \`comparacion\`, \`rotulo\`, \`cierre\`, \`ciclo\`, \`lista\` y \`arbol\`. Los planos son \`completo\` y \`recuadro\`.
+- Usa las plantillas \`titulo\`, \`codigo\`, \`flujo\`, \`comparacion\`, \`rotulo\`, \`cierre\`, \`ciclo\`, \`lista\`, \`arbol\`, \`contador\` y \`chat\`. Los planos son \`completo\` y \`recuadro\`.
 - Un bloque admite una lista de visuales. Se ve uno cada vez y, desde el segundo, cada uno lleva su \`cue\`.
 - La marca del cliente va en \`tema.json\`, en la raíz del proyecto.
 - El vídeo cortado y su SRT van en \`toma/\`. No se suben a Git.

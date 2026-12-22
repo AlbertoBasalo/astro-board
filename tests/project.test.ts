@@ -137,6 +137,19 @@ test("SC0025 el árbol distingue carpetas y archivos y su nivel", () => {
   expect(folder).toEqual(["i", "0", "M20"]);
   expect(file).toEqual(["i st", "68", "M15"]);
 });
+test("SC0026 el contador avisa al pasar el límite", () => {
+  const data = { text: "Vendidos", from: 8, to: 12, limit: 10, limitText: "Plazas: 10", cue: "aquí" };
+  const { scene, time } = sceneOf("contador", "contador", data), start = Number(time(1)) + 0.45;
+  expect(scene).toContain('{textContent:8},{textContent:12,duration:2.000');
+  const over = Number(scene.match(/-alert",\{opacity:0\},\{opacity:1,duration:\.15\},([\d.]+)/)![1]);
+  expect(over).toBeCloseTo(start + 1.25, 2);
+  expect(sceneOf("sin-aviso", "contador", { ...data, to: 10 }).scene).not.toContain('id="escena-b1-alert"');
+});
+test("SC0027 las preguntas entran con su frase y se pierden al desplazar el chat", () => {
+  const { scene, time } = sceneOf("chat", "chat", { message: { text: "Hazme una app", cue: "Escribe" }, questions: [{ text: "¿Y si está lleno?", cue: "lo que" }], scroll: "decir" });
+  expect(scene).toMatch(new RegExp(`#escena-b1-q0".*,${time(2)}\\);`));
+  expect(scene).toMatch(new RegExp(`#escena-b1-track",\\{y:0\\},\\{y:-2600.*,${time(6)}\\);`));
+});
 test("SC0013 limita el vídeo a los bloques pedidos", () => {
   const dir = createProject(home, "video", "corto");
   expect(() => build(openProject(dir), dir, { only: ["B9"] })).toThrow("No existe el bloque B9");

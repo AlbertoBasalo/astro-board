@@ -33,6 +33,7 @@ Usa la paleta oscura, porque el vídeo se ve a pantalla completa y con poca luz 
 | `muted` | `--ab-muted` | Etiquetas y nombres de archivo |
 | `accent` | `--ab-accent` | Lo que se debe mirar en cada momento |
 | `ok` | `--ab-accent` | Marcas de verificación |
+| `warning` | `--ab-warning` | Avisos, como un límite superado o una duda sin resolver |
 
 El azul de la marca indica acción. No se usa, porque en un vídeo no hay botones ni enlaces.
 

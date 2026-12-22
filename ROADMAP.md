@@ -14,13 +14,6 @@
 - Capacidad: generar el vídeo de introducción a SDD con una toma real.
 - Medida de éxito: Alberto obtiene el vídeo final sin abrir de nuevo el editor.
 
-### 2. Plantillas del piloto
-
-![Estado: en curso](https://img.shields.io/badge/estado-en_curso-blue) ![Confianza: alta](https://img.shields.io/badge/confianza-alta-brightgreen)
-
-- Capacidad: añadir chat y contador.
-- Medida de éxito: todos los bloques del piloto muestran lo que pide su guion.
-
 ## Próximamente
 
 ### 1. Demos de pantalla

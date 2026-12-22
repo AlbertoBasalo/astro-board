@@ -173,8 +173,56 @@ function arbol(id: string, d: { items: (Cue & { depth?: number; strong?: boolean
   };
 }
 
+/** El número se anima dos veces, en texto y en color de aviso, y solo se cruza la opacidad. */
+function contador(id: string, d: Cue & { from: number; to: number; limit?: number; limitText?: string }, at: At): Scene {
+  const start = at(d.cue), span = d.to - d.from, length = Math.min(2.5, Math.max(0.5, Math.abs(span) * 0.5));
+  // El número redondea, así que supera el límite medio punto después.
+  const over = d.limit !== undefined && d.to > d.limit ? start + 0.45 + length * Math.max(0, (d.limit + 0.5 - d.from) / (span || 1)) : null;
+  const count = (selector: string) => `tl.fromTo("${selector}",{textContent:${Number(d.from)}},{textContent:${Number(d.to)},duration:${s(length)},ease:"none",snap:{textContent:1}},${s(start + 0.45)});`;
+  return {
+    css: `#${id}-box{position:absolute;left:1010px;top:250px;width:800px;box-sizing:border-box;padding:48px 56px;background:var(--surface);border:1px solid var(--line);border-radius:16px}
+#${id}-alert{position:absolute;inset:-1px;border:4px solid var(--warning);border-radius:16px}
+#${id} .t{font-size:44px;font-weight:700}
+#${id} .v{position:relative;height:260px;font-family:var(--title);font-size:220px;line-height:260px;font-weight:700;font-synthesis:none}
+#${id} .v span{position:absolute;left:0;top:0}
+#${id}-over{color:var(--warning)}
+#${id} .m{font-size:40px;color:var(--muted)}`,
+    html: `<div id="${id}-box"><div class="t">${escapeHtml(d.text)}</div><div class="v"><span id="${id}-n">${Number(d.from)}</span>${over === null ? "" : `<span id="${id}-over">${Number(d.from)}</span>`}</div>${d.limitText ? `<div class="m">${escapeHtml(d.limitText)}</div>` : ""}${over === null ? "" : `<div id="${id}-alert"></div>`}</div>`,
+    js: [
+      show(`#${id}-box`, start), count(`#${id}-n`),
+      ...(over === null ? [] : [
+        count(`#${id}-over`),
+        `tl.fromTo("#${id}-over,#${id}-alert",{opacity:0},{opacity:1,duration:.15},${s(over)});`,
+        `tl.fromTo("#${id}-n",{opacity:1},{opacity:0,duration:.15},${s(over)});`,
+      ]),
+    ].join("\n"),
+  };
+}
+
+/** Los mensajes que pasan al desplazar el chat son barras sin texto. */
+function chat(id: string, d: { message: Cue; questions: Cue[]; scroll: string }, at: At): Scene {
+  const start = at(d.message.cue), fillers = Array.from({ length: 24 }, (_, i) => ({ mine: i % 3 === 0, lines: [2, 3, 1, 4][i % 4] }));
+  return {
+    css: `#${id}-box{position:absolute;left:1010px;top:130px;width:800px;height:760px;box-sizing:border-box;overflow:hidden;background:var(--surface);border:1px solid var(--line);border-radius:16px}
+#${id}-track{position:absolute;left:40px;right:40px;top:40px;display:flex;flex-direction:column;align-items:flex-start;gap:28px}
+#${id} .b{box-sizing:border-box;max-width:600px;padding:24px 32px;border-radius:16px;font-size:40px;line-height:1.3;background:var(--line);text-wrap:balance}
+#${id} .me{align-self:flex-end}
+#${id} .q{background:var(--bg);border:3px solid var(--warning);color:var(--warning);font-weight:700}
+#${id} .f{width:540px;display:flex;flex-direction:column;gap:18px}
+#${id} .f i{height:16px;border-radius:8px;background:var(--muted);opacity:.45}
+#${id} .f i:last-child{width:62%}`,
+    html: `<div id="${id}-box"><div id="${id}-track" data-layout-allow-overflow><div class="b me" id="${id}-m">${escapeHtml(d.message.text)}</div>${d.questions.map((q, i) => `<div class="b q" id="${id}-q${i}">${escapeHtml(q.text)}</div>`).join("")}${fillers.map(({ mine, lines }) => `<div class="b f${mine ? " me" : ""}">${"<i></i>".repeat(lines)}</div>`).join("")}</div></div>`,
+    js: [
+      show(`#${id}-box`, Math.max(0, start - 0.3)), show(`#${id}-m`, start),
+      ...d.questions.map((q, i) => show(`#${id}-q${i}`, at(q.cue))),
+      `tl.fromTo("#${id} .f",{opacity:0},{opacity:1,duration:.2},${s(at(d.scroll))});`,
+      `tl.fromTo("#${id}-track",{y:0},{y:-2600,duration:2.4,ease:"power2.inOut"},${s(at(d.scroll))});`,
+    ].join("\n"),
+  };
+}
+
 // Los datos llegan de visuales.json; render() convierte un dato que falta en un error claro.
-const TEMPLATES: Record<string, (id: string, data: any, at: At, logo?: string) => Scene> = { titulo, codigo, flujo, comparacion, rotulo, cierre, ciclo, lista, arbol };
+const TEMPLATES: Record<string, (id: string, data: any, at: At, logo?: string) => Scene> = { titulo, codigo, flujo, comparacion, rotulo, cierre, ciclo, lista, arbol, contador, chat };
 
 export function render(template: string, id: string, data: unknown, at: At, logo?: string): Scene {
   const make = Object.hasOwn(TEMPLATES, template) ? TEMPLATES[template] : null;
